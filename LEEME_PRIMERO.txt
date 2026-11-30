@@ -1,0 +1,62 @@
+MERCOFERTAS - COPIA ACADEMICA LOCAL (DJANGO + REACT)
+
+Esta copia se ejecuta en tu PC. No modifica la web publicada.
+Los pagos del carrito son simulados: no uses tarjetas ni datos reales.
+
+PRIMER USO EN OTRA PC CON WINDOWS
+1. Instala Python 3.12 o superior desde https://www.python.org/downloads/
+   Se recomienda Python 3.14 o 3.15. Marca Add Python to PATH al instalar.
+2. Extrae TODO el ZIP en una carpeta, por ejemplo C:\Proyectos\MercOfertas.
+   No ejecutes el programa directamente dentro del ZIP.
+3. Haz doble clic en INICIAR_WINDOWS.cmd.
+   El primer inicio necesita internet: crea el entorno virtual, instala las
+   dependencias, genera la configuracion local, prepara SQLite y datos demo.
+4. Deja abierta la ventana y entra en http://127.0.0.1:8000/
+   React: http://127.0.0.1:8000/marketplace-react/
+5. Para apagar, presiona Ctrl+C en la ventana del servidor.
+
+PARA VOLVER A ABRIR
+Haz doble clic otra vez en INICIAR_WINDOWS.cmd.
+Tus cambios se guardan en db.sqlite3 y tus archivos en media/.
+No se necesita Node ni npm: React ya esta incluido en static/vendor/.
+
+CUENTAS DEMO, SOLO PARA CLASE
+Vendedor: vendedor_demo    Clave: DemoLocal2026!
+Comprador: comprador_demo  Clave: DemoLocal2026!
+Estas claves son publicas de ejemplo, no las reutilices en cuentas reales.
+El iniciador no borra productos ni restablece claves existentes.
+
+PRUEBA PARA LA EXPOSICION
+Entra como comprador, agrega un producto al carrito y abre el pago de prueba.
+No se cobra dinero real. Como vendedor puedes probar la gestion de productos.
+Administrador opcional: abre una terminal en esta carpeta y ejecuta
+  .venv\Scripts\python.exe manage.py createsuperuser
+Luego entra en http://127.0.0.1:8000/admin/
+
+SI ALGO FALLA
+- Python no encontrado: reinstala Python marcando Add Python to PATH.
+- Puerto ocupado: cierra la otra ventana del servidor o ejecuta
+  .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001
+  y entra en http://127.0.0.1:8001/
+- Error al instalar: revisa internet y vuelve a abrir INICIAR_WINDOWS.cmd.
+- No copies .venv desde otra PC: el iniciador la crea en cada equipo.
+
+INICIO MANUAL EN WINDOWS (desde la carpeta extraida)
+  py -3 -m venv .venv
+  .venv\Scripts\python.exe -m pip install -r requirements-local.txt
+  .venv\Scripts\python.exe preparar_local.py
+  .venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+
+EN MAC O LINUX
+  python3 -m venv .venv
+  .venv/bin/python -m pip install -r requirements-local.txt
+  .venv/bin/python preparar_local.py
+  .venv/bin/python manage.py runserver 127.0.0.1:8000
+
+LIMITACIONES
+La primera instalacion requiere internet. Los mapas y algunos recursos externos
+tambien pueden necesitarlo. El acceso local es con usuario y clave; Google OAuth,
+correo real y pagos reales no estan configurados ni son necesarios para la demo.
+No publiques esta configuracion de demostracion en internet.
+Se entregan codigo, recursos, informe DOCX/PDF y evidencias. No se entrega
+la base anterior, archivos privados, claves reales ni entornos de otra PC.

@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ producto.nombre }} | MercOfertas{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3 small">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'catalogo' %}" class="text-success text-decoration-none">Productos</a></li>
+        {% if puesto %}<li class="breadcrumb-item"><a href="{% url 'catalogo' %}?puesto={{ puesto.id }}" class="text-success text-decoration-none">{{ puesto.nombre }}</a></li>{% endif %}
+        <li class="breadcrumb-item active" aria-current="page">{{ producto.nombre }}</li>
+    </ol>
+</nav>
+
+{% if user == producto.productor and not producto.esta_publicado %}
+<div class="estado-verificacion estado-espera mb-3">
+    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+    <div><strong>Solo tú ves este producto ahora.</strong> {% if producto.stock == 0 %}Está agotado.{% elif not producto.disponible %}Lo ocultaste.{% else %}Revisa tu puesto y el producto.{% endif %} <a href="{% url 'editar_producto' producto.id %}">Editar</a></div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4" data-stock-url="{% url 'stock_publico' %}">
+    <div class="col-lg-6 entrar">
+        <div class="foto-detalle mb-3">
+            <img src="{{ producto.url_imagen }}" alt="{{ producto.nombre }}" style="view-transition-name: foto-producto-{{ producto.id }};" onerror="this.onerror=null;this.src='/static/imagenes/finca_productor.jpg';">
+            {% if producto.oferta_activa %}<span class="chip chip-descuento">{% if producto.es_premium %}<i class="bi bi-star-fill" aria-hidden="true"></i>{% endif %}Oferta -{{ producto.porcentaje_descuento }}%</span>{% endif %}
+            {% if user.is_authenticated and producto.productor != user %}{% include 'includes/boton_favorito.html' with prod=producto %}{% endif %}
+        </div>
+        {% if extras %}
+        <div class="miniaturas mb-3" data-galeria role="list" aria-label="Más fotos del producto">
+            <button type="button" class="miniatura activa" data-foto="{{ producto.url_imagen }}" aria-label="Ver foto 1"><img src="{{ producto.url_imagen }}" alt=""></button>
+            {% for foto in extras %}
+            <button type="button" class="miniatura" data-foto="{{ foto.imagen.url }}" aria-label="Ver foto {{ forloop.counter|add:1 }}"><img src="{{ foto.imagen.url }}" alt="" loading="lazy"></button>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-6 entrar entrar-2">
+        <div class="ficha-compra" id="comprar" data-stock-id="{{ producto.id }}">
+            <span class="antetitulo"><i class="bi bi-tag-fill" aria-hidden="true"></i>{{ producto.categoria.nombre|default:"Mercado" }}{% if producto.oferta_activa %} · Oferta{% endif %}</span>
+            <h1 class="h2 fw-bold mb-2">{{ producto.nombre }}</h1>
+            {% with frescura=producto.nivel_frescura %}
+            <div class="mb-2"><span class="chip-frescura en-linea {{ frescura }}"><i class="bi {% if frescura == 'fresco' %}bi-flower1{% elif frescura == 'normal' %}bi-clock{% else %}bi-hourglass-split{% endif %}" aria-hidden="true"></i>{{ producto.nombre_frescura }} · {{ producto.texto_frescura }}</span></div>
+            {% endwith %}
+            <div class="mb-3">{% include 'includes/barra_tiempo.html' with prod=producto %}</div>
+            <a href="#opiniones" class="resumen-estrellas mb-2">
+                {% if total_resenas %}
+                    <span class="estrellas" aria-hidden="true">{% for i in "12345" %}<i class="bi {% if forloop.counter <= estrellas_promedio %}bi-star-fill{% else %}bi-star{% endif %}"></i>{% endfor %}</span>
+                    <span>{{ promedio_resenas|floatformat:1 }} · {{ total_resenas }} {% if total_resenas == 1 %}opinión{% else %}opiniones{% endif %}</span>
+                {% else %}
+                    <i class="bi bi-star" aria-hidden="true"></i><span>Sé el primero en opinar</span>
+                {% endif %}
+            </a>
+
+            <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
+                {% if producto.oferta_activa %}
+                    <span class="precio-grande en-oferta">S/ <span data-precio>{{ producto.precio_oferta }}</span></span>
+                    <span class="precio-anterior">S/ {{ producto.precio }}</span>
+                {% else %}
+                    <span class="precio-grande">S/ <span data-precio>{{ producto.precio }}</span></span>
+                {% endif %}
+                <span class="text-muted">/ {{ producto.unidad_corta }}</span>
+            </div>
+
+            <div class="stock-detalle {% if producto.stock <= 5 %}poco{% endif %}" data-existencias aria-live="polite">
+                <span class="punto" aria-hidden="true"></span>
+                <span data-texto-stock>{% if producto.esta_publicado %}Quedan {{ producto.stock }} {{ producto.nombre_unidad_stock }}{% else %}Agotado{% endif %}</span>
+                <span class="small text-muted ms-auto" data-hora-stock>{% if producto.stock_actualizado %}actualizado {{ producto.stock_actualizado|time:"H:i" }}{% else %}en vivo{% endif %}</span>
+            </div>
+
+            {% if producto.descripcion %}<p class="text-secondary mt-3 mb-3">{{ producto.descripcion|linebreaksbr }}</p>{% endif %}
+
+            {% if not user.is_authenticated %}
+                <a href="{% url 'login' %}?modo=comprador&next={{ request.path|urlencode }}" class="btn btn-success btn-lg w-100"><i class="bi bi-list-check me-1" aria-hidden="true"></i>Ingresa para armar tu lista</a>
+                <a href="{% url 'login' %}?modo=comprador&next={{ request.path|urlencode }}" class="btn btn-outline-success w-100 mt-2"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Ingresa para escribir al vendedor</a>
+            {% elif producto.productor == user %}
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'editar_producto' producto.id %}" class="btn btn-success"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar producto</a>
+                    <a href="{% url 'panel_productor' %}" class="btn btn-outline-secondary">Actualizar stock en mi panel</a>
+                </div>
+            {% else %}
+                {% if producto.esta_publicado %}
+                <form method="post" action="{% url 'agregar_al_carrito' producto.id %}" class="agregar-lista" data-form-lista>
+                    {% csrf_token %}
+                    <input type="hidden" name="volver" value="detalle">
+                    <label class="form-label small fw-semibold" for="cantidad">¿Cuánto quieres comprar?</label>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <div class="selector-cantidad">
+                            <button type="button" data-restar aria-label="Menos"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                            <input id="cantidad" name="cantidad" type="number" min="1" max="{{ producto.stock }}" value="{{ en_lista.cantidad|default:1 }}" inputmode="numeric" data-cantidad>
+                            <button type="button" data-sumar aria-label="Más"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg flex-grow-1" data-guardar>
+                            <i class="bi bi-list-check me-1" aria-hidden="true"></i>{% if en_lista %}Actualizar mi lista{% else %}Agregar a mi lista{% endif %}
+                        </button>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Tu lista te ayuda a planear la compra. Pagas en el puesto; agregar a la lista no aparta el producto.</p>
+                </form>
+                {% endif %}
+                <form action="{% url 'iniciar_chat' producto.id %}" method="post" class="d-grid mt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Escribir al vendedor</button>
+                </form>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% if puesto %}
+<section class="tarjeta-donde mb-4 entrar" aria-labelledby="tituloDonde">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-5 d-flex flex-column">
+            <div class="d-flex gap-3 align-items-center mb-3">
+                <img src="{{ puesto.url_foto }}" alt="Foto del puesto {{ puesto.nombre }}" class="foto-puesto" onerror="this.onerror=null;this.src='/static/imagenes/finca_productor.jpg';">
+                <div class="min-w-0">
+                    <span class="antetitulo mb-0"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Dónde comprar</span>
+                    <h2 class="h5 fw-bold mb-0" id="tituloDonde">{{ lugar.nombre }}</h2>
+                    {% if producto.productor.perfil.vendedor_verificado %}<span class="insignia-verificado" title="MercOfertas comprobó que esta persona atiende el puesto"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Puesto verificado</span>{% endif %}
+                    {% if lugar == puesto %}
+                    <div class="text-muted small">{{ puesto.titulo_puesto }}{% if puesto.referencia %} · {{ puesto.referencia }}{% endif %}</div>
+                    {% else %}
+                    <div class="text-muted small">{% if lugar.referencia %}{{ lugar.referencia }} · {% endif %}Otra ubicación de {{ puesto.nombre }}</div>
+                    {% endif %}
+                    {% if puesto.horario %}<div class="small"><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ puesto.horario }}</div>{% endif %}
+                </div>
+            </div>
+            <div class="mb-3">
+                <span class="small fw-semibold d-block mb-1">Formas de pago en el puesto</span>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for icono, nombre in puesto.iconos_pago %}<span class="chip-pago"><i class="bi {{ icono }}" aria-hidden="true"></i>{{ nombre }}</span>{% endfor %}
+                </div>
+            </div>
+            {% if lugar.direccion %}<p class="small text-muted mb-3"><i class="bi bi-signpost me-1" aria-hidden="true"></i>{{ lugar.direccion }}</p>{% endif %}
+            <div class="d-flex gap-2 flex-wrap mt-auto">
+                <a class="btn btn-success fw-semibold" href="{{ lugar.como_llegar }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-sign-turn-right-fill me-1" aria-hidden="true"></i>Cómo llegar</a>
+                <a class="btn btn-outline-success" href="{% url 'catalogo' %}?puesto={{ puesto.id }}">Ver todo el puesto</a>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="mapa-mini mapa-donde">
+                <iframe src="{{ lugar.mapa_embebido }}" title="Mapa de {{ lugar.nombre }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </div>
+</section>
+{% else %}
+<div class="estado-verificacion estado-espera mb-4"><i class="bi bi-geo" aria-hidden="true"></i><div>El vendedor todavía no marcó su puesto en el mapa.</div></div>
+{% endif %}
+
+<section class="tarjeta-donde tarjeta-opiniones mb-4" id="opiniones" aria-labelledby="tituloOpiniones">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <span class="antetitulo"><i class="bi bi-star-fill" aria-hidden="true"></i>Opiniones de compradores</span>
+            <h2 class="h5 fw-bold mb-3" id="tituloOpiniones">
+                {% if total_resenas %}{{ promedio_resenas|floatformat:1 }} de 5 · {{ total_resenas }} {% if total_resenas == 1 %}opinión{% else %}opiniones{% endif %}{% else %}Todavía no hay opiniones{% endif %}
+            </h2>
+            {% for res in resenas %}
+            <article class="opinion">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <strong class="small">{{ res.autor.first_name|default:"Cliente" }}</strong>
+                    <span class="estrellas" role="img" aria-label="{{ res.calificacion }} de 5 estrellas">{% for i in "12345" %}<i class="bi {% if forloop.counter <= res.calificacion %}bi-star-fill{% else %}bi-star{% endif %}" aria-hidden="true"></i>{% endfor %}</span>
+                </div>
+                <p class="small text-secondary mb-1">{{ res.comentario|linebreaksbr }}</p>
+                <span class="small text-muted">{{ res.fecha|date:"j \d\e F Y" }}</span>
+            </article>
+            {% empty %}
+            <p class="text-muted small mb-0">Cuando alguien compre en este puesto puede contar qué tal le fue.</p>
+            {% endfor %}
+        </div>
+        <div class="col-lg-5">
+            {% if not user.is_authenticated %}
+                <div class="opinion-invitar">
+                    <p class="small mb-2">¿Ya compraste este producto? Tu opinión ayuda a otros compradores.</p>
+                    <a href="{% url 'login' %}?modo=comprador&next={{ request.path|urlencode }}%23opiniones" class="btn btn-outline-success">Ingresa para opinar</a>
+                </div>
+            {% elif producto.productor == user %}
+                <div class="opinion-invitar small text-muted">Así califican tus compradores este producto. Las opiniones las escriben ellos.</div>
+            {% else %}
+                <form method="post" action="{% url 'opinar_producto' producto.id %}" class="opinion-invitar">
+                    {% csrf_token %}
+                    <fieldset class="mb-2">
+                        <legend class="form-label small fw-semibold mb-1">{% if mi_resena %}Cambia tu calificación{% else %}¿Qué tal estuvo?{% endif %}</legend>
+                        <div class="elegir-estrellas">
+                            {% for valor in "54321" %}
+                            <input type="radio" name="calificacion" value="{{ valor }}" id="estrella{{ valor }}" {% if mi_resena %}{% if mi_resena.calificacion|stringformat:"s" == valor %}checked{% endif %}{% elif valor == "5" %}checked{% endif %}>
+                            <label for="estrella{{ valor }}" title="{{ valor }} estrella{{ valor|pluralize }}"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">{{ valor }} estrella{{ valor|pluralize }}</span></label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    <label for="comentarioOpinion" class="form-label small fw-semibold">Comentario</label>
+                    <textarea name="comentario" id="comentarioOpinion" rows="3" maxlength="1000" class="form-control" required placeholder="¿Estaba fresco? ¿Te atendieron bien?">{{ mi_resena.comentario|default:"" }}</textarea>
+                    <button type="submit" class="btn btn-success w-100 mt-2">{% if mi_resena %}Actualizar mi opinión{% else %}Publicar mi opinión{% endif %}</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% if mas_del_puesto %}
+<section class="mt-5">
+    <div class="encabezado-seccion" data-revelar>
+        <div>
+            <span class="antetitulo"><i class="bi bi-shop" aria-hidden="true"></i>En el mismo puesto</span>
+            <h2 class="h4 fw-bold mb-0">Aprovecha y lleva también</h2>
+        </div>
+    </div>
+    <div class="row g-3 g-lg-4" data-escalonado data-stock-url="{% url 'stock_publico' %}">
+        {% for prod in mas_del_puesto %}
+        <div class="col-6 col-lg-3">{% include 'includes/tarjeta_producto.html' with prod=prod %}</div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+<a href="{% url 'catalogo' %}?puesto={{ puesto.id }}" class="tarjeta-puesto">
+    <span class="foto"><img src="{{ puesto.url_foto }}" alt="Foto de {{ puesto.nombre }}" loading="lazy" onerror="this.onerror=null;this.src='/static/imagenes/finca_productor.jpg';"></span>
+    <span class="cuerpo">
+        <strong class="d-block text-truncate">{{ puesto.nombre }}</strong>
+        {% if puesto.vendedor.perfil.vendedor_verificado %}<span class="insignia-verificado" title="MercOfertas comprobó que esta persona atiende el puesto"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Puesto verificado</span>{% endif %}
+        <span class="small text-muted d-block text-truncate">{{ puesto.titulo_puesto }}{% if puesto.referencia %} · {{ puesto.referencia }}{% endif %}</span>
+        <span class="d-flex justify-content-between align-items-center mt-2">
+            <span class="pagos-texto mt-0">{% for icono, nombre in puesto.iconos_pago %}{{ nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+            {% if puesto.total_productos %}<span class="small text-success fw-semibold">{{ puesto.total_productos }} producto{{ puesto.total_productos|pluralize }}</span>{% endif %}
+        </span>
+    </span>
+</a>

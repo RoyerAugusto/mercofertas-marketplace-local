@@ -1,0 +1,45 @@
+{% comment %}
+Carrusel de ofertas destacadas (Ofertas y Marketplace): muestra una oferta grande a la vez
+y pasa sola a la siguiente. Recibe 'ofertas_carrusel': solo ofertas vigentes del servidor.
+{% endcomment %}
+{% if ofertas_carrusel %}
+<section class="carrusel-ofertas mb-4 entrar{% if ofertas_carrusel|length == 1 %} una-sola{% endif %}" aria-roledescription="carrusel" aria-label="Ofertas de hoy">
+    <div class="carrusel-ofertas-cabecera">
+        <h2><i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Ofertas de hoy</h2>
+        <span class="carrusel-contador" data-carrusel-contador aria-hidden="true">1 / {{ ofertas_carrusel|length }}</span>
+    </div>
+
+    <div class="carrusel-ventana" aria-live="off" data-carrusel-ventana>
+        {% for of in ofertas_carrusel %}
+        <article class="carrusel-slide{% if forloop.first %} activo{% endif %}" role="group" aria-roledescription="oferta" aria-label="{{ forloop.counter }} de {{ ofertas_carrusel|length }}: {{ of.nombre }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+            <a href="{% url 'detalle_producto' of.id %}" class="carrusel-foto" tabindex="-1" aria-hidden="true">
+                <img src="{{ of.url_imagen }}" alt="" {% if not forloop.first %}loading="lazy"{% endif %} onerror="this.onerror=null;this.src='/static/imagenes/finca_productor.jpg';">
+                <span class="carrusel-descuento">-{{ of.porcentaje_descuento }}%</span>
+            </a>
+            <div class="carrusel-info">
+                <div class="carrusel-categoria">{{ of.categoria.nombre|default:"Mercado" }}</div>
+                <h3>{{ of.nombre }}</h3>
+                <div class="carrusel-precios">
+                    <span class="precio-oferta">S/ {{ of.precio_oferta }}</span>
+                    <span class="precio-anterior">S/ {{ of.precio }}</span>
+                    <span class="text-muted small">/ {{ of.unidad_corta }}</span>
+                </div>
+                <span class="carrusel-ahorro">Ahorras S/ {{ of.ahorro }} por {{ of.unidad_corta }}</span>
+                <ul class="carrusel-datos">
+                    <li><i class="bi bi-shop" aria-hidden="true"></i>{% with lugar=of.lugar %}{{ lugar.nombre|default:of.origen }}{% if lugar.numero %} · Puesto {{ lugar.numero }}{% endif %}{% endwith %}</li>
+                    <li><i class="bi bi-box-seam" aria-hidden="true"></i>Quedan {{ of.stock }} {{ of.nombre_unidad_stock }}</li>
+                </ul>
+                <a href="{% url 'detalle_producto' of.id %}" class="btn btn-success mt-2"{% if not forloop.first %} tabindex="-1"{% endif %}>Ver oferta <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+            </div>
+        </article>
+        {% endfor %}
+
+        <button type="button" class="btn-carrusel anterior" data-carrusel-anterior aria-label="Oferta anterior">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn-carrusel siguiente" data-carrusel-siguiente aria-label="Oferta siguiente">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+    </div>
+</section>
+{% endif %}

@@ -1,0 +1,68 @@
+{% comment %}
+Tarjeta de producto. Uso: {% include 'includes/tarjeta_producto.html' with prod=producto %}
+El stock se refresca solo (static/js/stock-vivo.js) si un contenedor padre tiene data-stock-url.
+Sobre la foto solo van dos cosas: la etiqueta de oferta (arriba) y el stock en vivo (abajo).
+La frescura va siempre escrita con su ícono (Fresco, Normal, Con más días) y hasta cuándo, según el vendedor, debajo del puesto.
+{% endcomment %}
+{% with frescura=prod.nivel_frescura %}
+<article class="tarjeta-producto frescura-{{ frescura }}" data-stock-id="{{ prod.id }}">
+    <div class="foto">
+        <a href="{% url 'detalle_producto' prod.id %}" tabindex="-1" aria-hidden="true">
+            <img src="{{ prod.url_imagen }}" alt="{{ prod.nombre }}" loading="lazy" style="view-transition-name: foto-producto-{{ prod.id }};" onerror="this.onerror=null;this.src='/static/imagenes/finca_productor.jpg';">
+        </a>
+        {% if prod.oferta_activa %}
+        <div class="chip-foto">
+            <span class="chip chip-oferta{% if prod.es_premium %} premium{% endif %}"{% if prod.es_premium %} title="Oferta destacada"{% endif %}>{% if prod.es_premium %}<i class="bi bi-star-fill" aria-hidden="true"></i>{% endif %}Oferta -{{ prod.porcentaje_descuento }}%</span>
+        </div>
+        {% endif %}
+        {% with limite=prod.fecha_limite %}{% if limite %}
+        {# Tiempo que le queda a la publicacion, bien visible sobre la foto #}
+        <div class="tiempo-foto nivel-{{ prod.nivel_tiempo_restante }}" title="{{ prod.texto_tiempo_restante }} (vence {{ limite|date:'d/m H:i' }})">
+            <span class="tiempo-foto-etiqueta"><i class="bi bi-hourglass-split" aria-hidden="true"></i>{{ prod.texto_tiempo_corto }}</span>
+            <div class="tiempo-foto-pista" role="progressbar" aria-label="Tiempo que le queda a la publicación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ prod.porcentaje_tiempo_restante }}" aria-valuetext="{{ prod.texto_tiempo_restante }}">
+                <div class="tiempo-foto-relleno" style="width: {{ prod.porcentaje_tiempo_restante }}%;"></div>
+            </div>
+        </div>
+        {% endif %}{% endwith %}
+        <span class="stock-vivo {% if prod.stock <= 5 %}poco{% endif %}" data-existencias>
+            <span class="punto" aria-hidden="true"></span><span data-texto-stock>{% if prod.stock %}Quedan {{ prod.stock }} {{ prod.nombre_unidad_stock }}{% else %}Agotado{% endif %}</span>
+        </span>
+    </div>
+    <div class="cuerpo">
+        <h3><a href="{% url 'detalle_producto' prod.id %}">{{ prod.nombre }}</a></h3>
+        <div class="meta text-truncate">{% with lugar=prod.lugar %}{{ lugar.nombre|default:"Mercado local" }}{% if lugar.numero %} · Puesto {{ lugar.numero }}{% endif %}{% endwith %}</div>
+        <div class="datos-extra">
+            <span class="chip-frescura {{ frescura }}"><i class="bi {% if frescura == 'fresco' %}bi-flower1{% elif frescura == 'normal' %}bi-clock{% else %}bi-hourglass-split{% endif %}" aria-hidden="true"></i>{{ prod.nombre_frescura }}</span>
+            <span class="frescura-llegada">{{ prod.texto_frescura }}</span>
+            {% if prod.productor.perfil.vendedor_verificado %}<span class="insignia-verificado chica" title="MercOfertas comprobó que esta persona atiende el puesto"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Verificado</span>{% endif %}
+        </div>
+        {% with limite=prod.fecha_limite %}{% if limite %}
+        <div class="vigencia-publicacion nivel-{{ prod.nivel_tiempo_restante }}" title="Hasta cuándo se ve esta publicación">
+            <i class="bi bi-hourglass-split" aria-hidden="true"></i><span>{% if prod.oferta_activa and prod.oferta_fin %}Oferta{% else %}Publicado{% endif %} hasta el {{ limite|date:"d/m" }} · {{ prod.texto_tiempo_restante }}</span>
+        </div>
+        {% endif %}{% endwith %}
+        {% with pagos=prod.productor.puesto.iconos_pago %}
+        {% if pagos %}<div class="pagos-texto">Paga con {% for icono, nombre in pagos %}{{ nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+        {% endwith %}
+        <div class="pie">
+            <div class="precios">
+                {% if prod.oferta_activa %}
+                    <span class="precio en-oferta">S/ <span data-precio>{{ prod.precio_oferta }}</span></span>
+                    <span class="unidad">/ {{ prod.unidad_corta }}</span>
+                    <span class="precio-anterior d-block">Antes S/ {{ prod.precio }}</span>
+                {% else %}
+                    <span class="precio">S/ <span data-precio>{{ prod.precio }}</span></span>
+                    <span class="unidad">/ {{ prod.unidad_corta }}</span>
+                {% endif %}
+            </div>
+            {% if user.is_authenticated and prod.productor_id == user.id %}
+                {# Es un producto de su propio puesto: solo lo ve #}
+                <a href="{% url 'detalle_producto' prod.id %}" class="boton-comprar secundario" aria-label="Ver {{ prod.nombre }}">Ver</a>
+            {% else %}
+                {# Lleva a la ficha, donde el comprador elige cuánto quiere antes de guardarlo #}
+                <a href="{% url 'detalle_producto' prod.id %}#comprar" class="boton-comprar" aria-label="Comprar {{ prod.nombre }}">Comprar</a>
+            {% endif %}
+        </div>
+    </div>
+</article>
+{% endwith %}

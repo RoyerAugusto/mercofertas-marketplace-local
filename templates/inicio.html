@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}MercOfertas | Ofertas de los mercados de Arequipa{% endblock %}
+
+{% block ancho %}
+<!-- Carrusel de portada: cuatro banners que pasan despacio, con flechas y puntos dentro de la foto -->
+<section class="hero" aria-roledescription="carrusel" aria-label="Novedades de MercOfertas" data-hero>
+    <div class="swiper hero-swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide hero-slide" role="group" aria-label="1 de 4">
+                <div class="hero-fondo" style="background-image: url('{% static 'imagenes/banner_agro.jpg' %}');"></div>
+                <div class="hero-contenido">
+                    <span class="hero-etiqueta"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>Ofertas de hoy</span>
+                    <h1 class="hero-titulo">Encuentra las mejores ofertas <em>de los mercados de Arequipa</em></h1>
+                    <p class="hero-texto">Descuentos de los puestos con foto, precio y cuánto queda. Encuentra lo que necesitas antes de salir de casa.</p>
+                    <div class="hero-acciones">
+                        <a href="{% url 'ventas_por_oferta' %}" class="btn btn-warning"><i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Ver ofertas de hoy</a>
+                        <a href="{% url 'catalogo' %}" class="btn btn-vidrio">Explorar productos</a>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-slide hero-slide" role="group" aria-label="2 de 4">
+                <div class="hero-fondo" style="background-image: url('{% static 'imagenes/tomate.jpg' %}');"></div>
+                <div class="hero-contenido">
+                    <span class="hero-etiqueta"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Compara precios</span>
+                    <h2 class="hero-titulo">Ahorra en tus compras <em>sin recorrer puesto por puesto</em></h2>
+                    <p class="hero-texto">Compara el precio de un mismo producto en varios puestos y mira el stock en tiempo real. Menos tiempo buscando, más oportunidades de ahorrar.</p>
+                    <div class="hero-acciones">
+                        <a href="{% url 'catalogo' %}?orden=precio_asc" class="btn btn-warning"><i class="bi bi-sort-numeric-down me-1" aria-hidden="true"></i>Ver lo más barato</a>
+                        <a href="{% url 'ventas_por_oferta' %}" class="btn btn-vidrio">Ver ofertas</a>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-slide hero-slide" role="group" aria-label="3 de 4">
+                <div class="hero-fondo" style="background-image: url('{% static 'imagenes/papa_amarilla.jpg' %}');"></div>
+                <div class="hero-contenido">
+                    <span class="hero-etiqueta"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Ubicación de puestos</span>
+                    <h2 class="hero-titulo">Descubre ofertas cerca de ti <em>y llega directo al puesto</em></h2>
+                    <p class="hero-texto">Cada producto muestra el mercado, el número de puesto y cómo llegar. Tu lista ordena todo por puesto para que hagas un solo recorrido.</p>
+                    <div class="hero-acciones">
+                        <a href="{% url 'productores' %}" class="btn btn-warning"><i class="bi bi-map me-1" aria-hidden="true"></i>Ver puestos en el mapa</a>
+                        <a href="{% url 'carrito' %}" class="btn btn-vidrio">Mi lista de compras</a>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-slide hero-slide" role="group" aria-label="4 de 4">
+                <div class="hero-fondo" style="background-image: url('{% static 'imagenes/finca_productor.jpg' %}');"></div>
+                <div class="hero-contenido">
+                    {% if rol_actual == 'PRODUCTOR' %}
+                    <span class="hero-etiqueta"><i class="bi bi-shop" aria-hidden="true"></i>Tu puesto</span>
+                    <h2 class="hero-titulo">¿Llegó mercadería hoy? <em>Publícala y que la vean antes de salir de casa</em></h2>
+                    <p class="hero-texto">Sube la foto, el precio y cuánto tienes. Cuando vendas, márcalo en tu puesto y el stock se actualiza solo para los compradores.</p>
+                    <div class="hero-acciones">
+                        <a href="{% url 'crear_producto' %}" class="btn btn-warning"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Publicar un producto</a>
+                        <a href="{% url 'panel_productor' %}" class="btn btn-vidrio">Ir a mi puesto</a>
+                    </div>
+                    {% else %}
+                    <span class="hero-etiqueta"><i class="bi bi-shop" aria-hidden="true"></i>Para comerciantes</span>
+                    <h2 class="hero-titulo">¿Tienes un puesto? <em>Que más compradores vean tus ofertas</em></h2>
+                    <p class="hero-texto">Marca tu puesto en el mapa, publica tus productos con foto y precio, y avisa al instante lo que ya vendiste. No cobramos comisión por tus ventas.</p>
+                    <div class="hero-acciones">
+                        <a href="{% if user.is_authenticated %}{% url 'quiero_vender' %}{% else %}{% url 'registro' %}?rol=PRODUCTOR{% endif %}" class="btn btn-warning">Publicar mis productos</a>
+                        <a href="#como-funciona" class="btn btn-vidrio">Cómo funciona</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="hero-pie">
+            <div class="hero-paginacion" data-hero-paginacion></div>
+            <div class="hero-controles">
+                <button type="button" data-hero-anterior aria-label="Banner anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                <button type="button" data-hero-siguiente aria-label="Banner siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            </div>
+        </div>
+    </div>
+
+    {% if mejor_oferta %}
+    <a href="{% url 'detalle_producto' mejor_oferta.id %}" class="hero-oferta-flotante" aria-label="Mejor oferta del día: {{ mejor_oferta.nombre }}">
+        <img src="{{ mejor_oferta.url_imagen }}" alt="" onerror="this.onerror=null;this.src='/static/imagenes/finca_productor.jpg';">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="chip chip-oferta">Oferta -{{ mejor_oferta.porcentaje_descuento }}%</span>
+            <span class="small text-muted">Mejor oferta de hoy</span>
+        </div>
+        <strong class="d-block text-truncate">{{ mejor_oferta.nombre }}</strong>
+        <div class="d-flex align-items-baseline gap-2 mb-2">
+            <span class="precio-oferta">S/ {{ mejor_oferta.precio_oferta }}</span>
+            <span class="precio-anterior">Antes S/ {{ mejor_oferta.precio }}</span>
+        </div>
+    </a>
+    {% endif %}
+
+</section>
+
+<!-- Categorias -->
+<section class="seccion">
+    <div class="container-xxl">
+        <div class="encabezado-seccion">
+            <h2>Categorías</h2>
+            <a href="{% url 'catalogo' %}" class="enlace-ver-todo">Ver todo</a>
+        </div>
+        <div class="swiper categorias-swiper" data-swiper-categorias>
+            <div class="swiper-wrapper">
+                {% for cat in categorias %}
+                <div class="swiper-slide ficha-categoria-slide">
+                    <a href="{% url 'catalogo' %}?categoria={{ cat.id }}" class="ficha-categoria">
+                        {% with foto=cat.foto_propia %}
+                        <span class="foto">{% if foto %}<img src="{{ foto }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/static/imagenes/banner_agro.jpg';">{% else %}<span class="foto-icono"><i class="bi {{ cat.icono }}" aria-hidden="true"></i></span>{% endif %}</span>
+                        {% endwith %}
+                        <strong>{{ cat.nombre }}</strong>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ofertas destacadas -->
+{% if ofertas_carrusel %}
+<section class="seccion">
+    <div class="container-xxl">
+        {% include 'includes/carrusel_ofertas.html' %}
+        <a href="{% url 'ventas_por_oferta' %}" class="enlace-ver-todo">Ver todas las ofertas</a>
+    </div>
+</section>
+{% endif %}
+
+<!-- Productos disponibles -->
+<section class="seccion">
+    <div class="container-xxl">
+        <div class="encabezado-seccion">
+            <h2>Recién publicados</h2>
+            <a href="{% url 'catalogo' %}" class="enlace-ver-todo">Ver todos los productos</a>
+        </div>
+        <div class="row g-3 g-lg-4" data-stock-url="{% url 'stock_publico' %}">
+            {% for prod in productos_destacados %}
+            <div class="col-6 col-lg-3">
+                {% include 'includes/tarjeta_producto.html' with prod=prod %}
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="bg-white border p-5 text-center text-muted">Todavía no hay productos publicados.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Puestos -->
+{% if puestos_destacados %}
+<section class="seccion">
+    <div class="container-xxl">
+        <div class="encabezado-seccion">
+            <h2>Puestos con productos</h2>
+            <a href="{% url 'productores' %}" class="enlace-ver-todo">Ver en el mapa</a>
+        </div>
+        <div class="row g-3 g-lg-4">
+            {% for puesto in puestos_destacados %}
+            <div class="col-sm-6 col-lg-4">{% include 'includes/tarjeta_puesto.html' with puesto=puesto %}</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Como funciona: cuatro pasos en texto simple -->
+<section class="seccion" id="como-funciona">
+    <div class="container-xxl">
+        <div class="encabezado-seccion">
+            <h2>Cómo funciona</h2>
+        </div>
+        <ol class="pasos-simples">
+            <li><strong>Busca</strong><span>Compara el precio y el stock de un producto entre varios puestos.</span></li>
+            <li><strong>Arma tu lista</strong><span>Elige qué y cuánto. Si el stock baja, la lista te avisa.</span></li>
+            <li><strong>Ve al mercado</strong><span>La lista agrupa todo por puesto, con el número y cómo llegar.</span></li>
+            <li><strong>Paga en el puesto</strong><span>En efectivo, tarjeta o Yape/Plin, según lo que acepte el vendedor.</span></li>
+        </ol>
+        {% if rol_actual != 'PRODUCTOR' %}
+        <div class="aviso-vender">
+            <div>
+                <strong>¿Tienes un puesto?</strong>
+                <span>Publica tus productos gratis y marca tu puesto en el mapa. No cobramos comisión por tus ventas.</span>
+            </div>
+            <a href="{% if user.is_authenticated %}{% url 'quiero_vender' %}{% else %}{% url 'registro' %}?rol=PRODUCTOR{% endif %}" class="btn btn-outline-success">Empezar a vender</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

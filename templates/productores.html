@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Puestos | MercOfertas{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+
+{% block content %}
+<div class="encabezado-seccion entrar">
+    <div>
+        <span class="antetitulo"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Dónde comprar</span>
+        <h1 class="h2 fw-bold mb-1">Puestos en el mapa</h1>
+        <p class="text-muted mb-0">Toca un puesto para ver lo que tiene hoy o cómo llegar.</p>
+    </div>
+    {% if not user.is_authenticated %}
+        {% if rol_actual == 'PRODUCTOR' %}<a href="{% url 'panel_productor' %}" class="btn btn-outline-success"><i class="bi bi-shop me-1" aria-hidden="true"></i>Ir a mi puesto</a>{% else %}<a href="{% if user.is_authenticated %}{% url 'quiero_vender' %}{% else %}{% url 'registro' %}?rol=PRODUCTOR{% endif %}" class="btn btn-outline-success"><i class="bi bi-shop me-1" aria-hidden="true"></i>Tengo un puesto</a>{% endif %}
+    {% endif %}
+</div>
+
+{% if puestos %}
+<div id="mapaPuestos" class="mapa-puestos entrar entrar-2" aria-label="Mapa de puestos"></div>
+{{ puntos|json_script:"datosPuestos" }}
+<div class="row g-3 g-lg-4 mt-1" data-escalonado>
+    {% for puesto in puestos %}
+    <div class="col-sm-6 col-xl-4">{% include 'includes/tarjeta_puesto.html' with puesto=puesto %}</div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="estado-vacio">
+    <i class="bi bi-shop" aria-hidden="true"></i>
+    <h2 class="h5 fw-bold">Todavía no hay puestos con productos</h2>
+    <p class="text-muted">Cuando los vendedores marquen su puesto y publiquen, aparecerán aquí.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+(function () {
+    var nodo = document.getElementById('datosPuestos');
+    if (!nodo || !window.L) return;
+    var puntos = JSON.parse(nodo.textContent);
+    var mapa = L.map('mapaPuestos', { scrollWheelZoom: false });
+    L.Icon.Default.imagePath = '{% static "vendor/leaflet/images/" %}';
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
+    var grupo = [];
+    puntos.forEach(function (p) {
+        var div = document.createElement('div');
+        var titulo = document.createElement('strong'); titulo.textContent = p.nombre; div.appendChild(titulo);
+        var sub = document.createElement('div'); sub.className = 'small text-muted'; sub.textContent = p.puesto + ' · ' + p.productos + ' producto(s)'; div.appendChild(sub);
+        var ver = document.createElement('a'); ver.href = p.url; ver.textContent = 'Ver productos'; ver.className = 'd-block mt-1';
+        var ir = document.createElement('a'); ir.href = p.llegar; ir.target = '_blank'; ir.rel = 'noopener'; ir.textContent = 'Cómo llegar ↗';
+        div.appendChild(ver); div.appendChild(ir);
+        L.marker([p.lat, p.lng], { title: p.nombre }).addTo(mapa).bindPopup(div);
+        grupo.push([p.lat, p.lng]);
+    });
+    if (grupo.length === 1) mapa.setView(grupo[0], 16); else mapa.fitBounds(grupo, { padding: [30, 30], maxZoom: 16 });
+})();
+</script>
+{% endblock %}

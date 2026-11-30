@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Verifica tu puesto | MercOfertas{% endblock %}
+
+{% block content %}
+<div class="verificacion mx-auto">
+    <div class="mb-4 entrar">
+        <span class="antetitulo"><i class="bi bi-patch-check" aria-hidden="true"></i>Puesto verificado</span>
+        <h1 class="h3 fw-bold mb-1">Verifica que atiendes tu puesto</h1>
+        <p class="text-muted mb-0">{% if verificacion_obligatoria %}Tus productos se muestran cuando aprobemos tu puesto.{% else %}Tus productos ya se ven en la web. Al verificar tu puesto llevan la insignia <strong>Puesto verificado</strong> y los compradores confían más.{% endif %} Te toma unos 3 minutos y lo haces una sola vez.</p>
+    </div>
+
+    <ol class="pasos-verificacion" aria-label="Estado de tu verificación">
+        <li class="{% if perfil.estado_verificacion != 'SIN_ENVIAR' and perfil.estado_verificacion != 'RECHAZADO' %}hecho{% else %}actual{% endif %}">
+            <span class="numero">1</span><span>Envías tus datos</span>
+        </li>
+        <li class="{% if perfil.estado_verificacion == 'PENDIENTE' %}actual{% elif perfil.estado_verificacion == 'VERIFICADO' %}hecho{% endif %}">
+            <span class="numero">2</span><span>Una persona los revisa</span>
+        </li>
+        <li class="{% if perfil.estado_verificacion == 'VERIFICADO' %}hecho{% endif %}">
+            <span class="numero">3</span><span>{% if verificacion_obligatoria %}Tus productos se publican{% else %}Recibes la insignia{% endif %}</span>
+        </li>
+    </ol>
+
+    {% if perfil.estado_verificacion == 'VERIFICADO' %}
+        <div class="estado-verificacion estado-ok">
+            <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+            <div>
+                <strong>Tu puesto está verificado{% if perfil.fecha_verificacion %} desde el {{ perfil.fecha_verificacion|date:"d/m/Y" }}{% endif %}.</strong>
+                {% if verificacion.comprobado_texto %}<div class="small">Comprobamos: {{ verificacion.comprobado_texto }}.</div>{% endif %}
+            </div>
+        </div>
+        <a href="{% url 'panel_productor' %}" class="btn btn-success mt-3">Ir a mi puesto</a>
+    {% elif perfil.estado_verificacion == 'PENDIENTE' and not editar %}
+        <div class="estado-verificacion estado-espera">
+            <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+            <div>
+                <strong>Estamos revisando tus datos.</strong>
+                <div class="small">Enviado el {{ verificacion.fecha_envio|date:"d/m/Y H:i" }}. Normalmente toma 1 o 2 días hábiles y te avisaremos en Notificaciones.{% if not verificacion_obligatoria %} Mientras tanto tus productos ya se ven en la web.{% endif %}</div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="{% url 'panel_productor' %}" class="btn btn-success">Ir a mi puesto</a>
+            <a href="?editar=1" class="btn btn-outline-secondary">Corregir mis datos</a>
+        </div>
+    {% endif %}
+
+    {% if editar %}
+        {% if perfil.estado_verificacion == 'RECHAZADO' %}
+        <div class="estado-verificacion estado-error mb-3">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+            <div>
+                <strong>Necesitamos que corrijas algo.</strong>
+                {% if verificacion.motivo_rechazo %}<div class="small">{{ verificacion.motivo_rechazo }}</div>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if puesto %}
+        <div class="resumen-puesto-verificar mb-3">
+            <img src="{{ puesto.url_foto }}" alt="" class="foto-puesto" onerror="this.onerror=null;this.src='/static/imagenes/finca_productor.jpg';">
+            <div class="flex-grow-1 min-w-0">
+                <span class="small text-muted d-block">Vas a verificar este puesto</span>
+                <strong class="d-block text-truncate">{{ puesto.nombre }}</strong>
+                <span class="small text-muted">{{ puesto.titulo_puesto }}{% if puesto.referencia %} · {{ puesto.referencia }}{% endif %}</span>
+            </div>
+            <a href="{% url 'configurar_puesto' %}" class="btn btn-outline-secondary btn-sm flex-shrink-0">Cambiar</a>
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="form-verificacion" novalidate>
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="alert alert-danger small" role="alert">Revisa los campos marcados en rojo.</div>
+            {% endif %}
+
+            <section class="bloque-verificacion">
+                <h2><span class="numero">1</span>¿Quién atiende el puesto?</h2>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="{{ form.dni.id_for_label }}" class="form-label small fw-semibold">{{ form.dni.label }}</label>
+                        {{ form.dni }}
+                        {% if form.dni.errors %}<div class="text-danger small mt-1">{{ form.dni.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.celular.id_for_label }}" class="form-label small fw-semibold">{{ form.celular.label }}</label>
+                        {{ form.celular }}
+                        {% if form.celular.errors %}<div class="text-danger small mt-1">{{ form.celular.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.ruc.id_for_label }}" class="form-label small fw-semibold">{{ form.ruc.label }}</label>
+                        {{ form.ruc }}
+                        {% if form.ruc.errors %}<div class="text-danger small mt-1">{{ form.ruc.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.nombre_organizacion.id_for_label }}" class="form-label small fw-semibold">{{ form.nombre_organizacion.label }}</label>
+                        {{ form.nombre_organizacion }}
+                    </div>
+                </div>
+            </section>
+
+            <section class="bloque-verificacion">
+                <h2><span class="numero">2</span>Fotos desde tu celular</h2>
+                <p class="small text-muted">Puedes tomarlas en el momento o elegirlas de tu galería. Solo las ve el equipo de MercOfertas y nunca se publican.</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.foto_documento.id_for_label }}" class="form-label small fw-semibold">{{ form.foto_documento.label }}</label>
+                        {{ form.foto_documento }}
+                        {% if verificacion.foto_documento %}<div class="small text-success mt-1"><i class="bi bi-check-circle" aria-hidden="true"></i> Ya enviada. Sube otra solo si quieres cambiarla.</div>{% endif %}
+                        {% if form.foto_documento.errors %}<div class="text-danger small mt-1">{{ form.foto_documento.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.foto_en_puesto.id_for_label }}" class="form-label small fw-semibold">{{ form.foto_en_puesto.label }}</label>
+                        {{ form.foto_en_puesto }}
+                        <div class="form-text">Que se vea tu cara, el puesto y su número o letrero.</div>
+                        {% if verificacion.foto_en_puesto %}<div class="small text-success mt-1"><i class="bi bi-check-circle" aria-hidden="true"></i> Ya enviada.</div>{% endif %}
+                        {% if form.foto_en_puesto.errors %}<div class="text-danger small mt-1">{{ form.foto_en_puesto.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label for="{{ form.constancia_puesto.id_for_label }}" class="form-label small fw-semibold">{{ form.constancia_puesto.label }}</label>
+                        {{ form.constancia_puesto }}
+                        <div class="form-text">Si la tienes, la revisión es más rápida: carnet o recibo de la asociación del mercado, recibo de merced conductiva o licencia municipal.</div>
+                        {% if verificacion.constancia_puesto %}<div class="small text-success mt-1"><i class="bi bi-check-circle" aria-hidden="true"></i> Ya enviada.</div>{% endif %}
+                        {% if form.constancia_puesto.errors %}<div class="text-danger small mt-1">{{ form.constancia_puesto.errors|striptags }}</div>{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="bloque-verificacion">
+                <h2><span class="numero">3</span>Confirma y envía</h2>
+                <div class="form-check mb-2">
+                    {{ form.declara_puesto }}
+                    <label class="form-check-label" for="{{ form.declara_puesto.id_for_label }}">{{ form.declara_puesto.label }}</label>
+                </div>
+                {% if form.declara_puesto.errors %}<div class="text-danger small mb-2 ms-4">{{ form.declara_puesto.errors|striptags }}</div>{% endif %}
+                <div class="form-check">
+                    {{ form.acepta_tratamiento_datos }}
+                    <label class="form-check-label small" for="{{ form.acepta_tratamiento_datos.id_for_label }}">{{ form.acepta_tratamiento_datos.label }} (Ley 29733). Puedes pedir que los borremos cuando quieras.</label>
+                </div>
+                {% if form.acepta_tratamiento_datos.errors %}<div class="text-danger small mt-1 ms-4">{{ form.acepta_tratamiento_datos.errors|striptags }}</div>{% endif %}
+            </section>
+
+            <div class="d-grid d-sm-flex gap-2">
+                <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-send me-1" aria-hidden="true"></i>Enviar para revisión</button>
+                <a href="{% url 'panel_productor' %}" class="btn btn-link text-muted">Lo hago después</a>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

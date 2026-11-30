@@ -1,0 +1,30 @@
+.react-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+.react-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+.react-card {
+    background: #fff;
+    border: 1px solid #e1e8e2;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 .3rem 1rem rgba(24, 63, 36, .07);
+    display: flex;
+    flex-direction: column;
+}
+.react-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eef4ef; }
+.react-card-body { padding: 1rem; display: flex; flex-direction: column; flex: 1; }
+.react-card .precio { color: #176b35; font-size: 1.2rem; font-weight: 750; }
+.react-estado { min-height: 12rem; display: grid; place-items: center; text-align: center; }
+.react-formulario { background: #f5f8f5; border: 1px solid #dce7de; border-radius: 1rem; padding: 1rem; margin-bottom: 1.25rem; }
+@media (max-width: 991.98px) { .react-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) {
+    .react-toolbar { grid-template-columns: 1fr; }
+    .react-grid { grid-template-columns: 1fr; }
+}

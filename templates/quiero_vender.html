@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiero vender | MercOfertas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <span class="antetitulo"><i class="bi bi-shop" aria-hidden="true"></i>Para comerciantes</span>
+        <h1 class="h3 fw-bold mb-2">¿Quieres vender en MercOfertas?</h1>
+        <p class="text-muted mb-4">Con tu misma cuenta puedes comprar y vender a la vez. Solo falta activar tu puesto.</p>
+
+        <div class="ficha-compra mb-3">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-shop-window me-1 text-success" aria-hidden="true"></i>Vender con esta misma cuenta</h2>
+            <p class="small text-muted mb-3">
+                Sigues entrando con el mismo correo{% if perfil_global.google_sub %} y el mismo botón de Google{% endif %}.
+                Conservas tu lista de compras{% if total_lista %} ({{ total_lista }} producto{{ total_lista|pluralize }}){% endif %}, tus favoritos y tus mensajes,
+                y se suma tu puesto para publicar productos y ofertas.
+            </p>
+            <ul class="small text-muted ps-3 mb-3">
+                <li>En el menú de tu cuenta verás <strong>Mi puesto</strong> y <strong>Mi lista de compras</strong>.</li>
+                <li>Al ingresar por <strong>Quiero comprar</strong> vas a las ofertas; por <strong>Tengo un puesto</strong>, a tu panel.</li>
+            </ul>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="convertir">
+                <button type="submit" class="btn btn-success fw-semibold"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Activar mi puesto</button>
+            </form>
+        </div>
+
+        <div class="ficha-compra">
+            <h2 class="h6 fw-bold mb-1">¿Prefieres tener cuentas separadas?</h2>
+            <p class="small text-muted mb-3">Cierra sesión y crea otra cuenta solo para vender, con otro correo o usuario.</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="otra_cuenta">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión y crear otra cuenta</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

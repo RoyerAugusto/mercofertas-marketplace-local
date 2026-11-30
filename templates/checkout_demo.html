@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Pasarela de pago de demostración | MercOfertas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="encabezado-seccion entrar">
+            <div>
+                <span class="antetitulo"><i class="bi bi-shield-check" aria-hidden="true"></i>Entorno académico local</span>
+                <h1 class="h2 fw-bold mb-1">Pasarela de pago de demostración</h1>
+                <p class="text-muted mb-0">Este proceso simula la aprobación. No solicita datos bancarios ni realiza cobros.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-7">
+                <section class="grupo-lista">
+                    <h2 class="h5 fw-bold mb-3">Productos del pedido</h2>
+                    {% for item in items %}
+                    <div class="d-flex justify-content-between gap-3 border-bottom py-2">
+                        <span>{{ item.cantidad }} × {{ item.producto.nombre }}</span>
+                        <strong>S/ {{ item.subtotal|floatformat:2 }}</strong>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">El carrito está vacío.</p>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between pt-3 fs-5"><span>Total</span><strong class="text-success">S/ {{ total|floatformat:2 }}</strong></div>
+                </section>
+            </div>
+            <div class="col-md-5">
+                <form method="post" class="resumen-lista">
+                    {% csrf_token %}
+                    <h2 class="h5 fw-bold">Método simulado</h2>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="metodo_pago" id="tarjetaDemo" value="TARJETA" checked>
+                        <label class="form-check-label" for="tarjetaDemo"><i class="bi bi-credit-card me-1"></i>Tarjeta de prueba</label>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="radio" name="metodo_pago" id="yapeDemo" value="YAPE_PLIN">
+                        <label class="form-check-label" for="yapeDemo"><i class="bi bi-phone me-1"></i>Yape o Plin de prueba</label>
+                    </div>
+                    <button class="btn btn-success btn-lg w-100" {% if not items %}disabled{% endif %}>
+                        <i class="bi bi-check-circle-fill me-1"></i>Simular pago aprobado
+                    </button>
+                    <p class="small text-muted text-center mt-3 mb-0">Solo para exposición en clase. No usar en producción.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

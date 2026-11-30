@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Ayuda e información | MercOfertas{% endblock %}
+
+{% block content %}
+<div class="encabezado-seccion entrar">
+    <div>
+        <span class="antetitulo"><i class="bi bi-info-circle-fill" aria-hidden="true"></i>Ayuda</span>
+        <h1 class="h2 fw-bold mb-0">Información de MercOfertas</h1>
+    </div>
+</div>
+
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="info-bloque mb-5" id="preguntas">
+            <h2 class="h4 fw-bold mb-3">Preguntas frecuentes</h2>
+            <div class="accordion" id="acordeonPreguntas">
+                <div class="accordion-item">
+                    <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#p1">¿Quién puede vender en MercOfertas?</button></h3>
+                    <div id="p1" class="accordion-collapse collapse show" data-bs-parent="#acordeonPreguntas"><div class="accordion-body">Los comerciantes que tienen un puesto en un mercado de Arequipa. Al registrarte marcas tu puesto en el mapa (mercado y número de puesto) y desde ahí publicas tus productos.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p2">¿Cuánto dura una publicación?</button></h3>
+                    <div id="p2" class="accordion-collapse collapse" data-bs-parent="#acordeonPreguntas"><div class="accordion-body">Se ve mientras tenga stock, y por 30 días desde la última vez que el vendedor la guardó o registró que llegó más mercadería. Si se acaba, el vendedor la marca como agotada desde su panel.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p3">¿Cómo funcionan las ofertas?</button></h3>
+                    <div id="p3" class="accordion-collapse collapse" data-bs-parent="#acordeonPreguntas"><div class="accordion-body">El vendedor pone un precio de oferta menor al precio normal. La oferta se ve mientras le quede stock, y en cada producto ves cuánto ahorras y cuánto queda en el puesto.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#p4">¿Cómo compro y pago?</button></h3>
+                    <div id="p4" class="accordion-collapse collapse" data-bs-parent="#acordeonPreguntas"><div class="accordion-body">Armas tu lista en la web y vas al puesto. La compra y el pago se hacen directo con el vendedor, en efectivo, tarjeta o Yape/Plin según lo que acepte. MercOfertas no cobra comisión por esas compras. Agregar algo a tu lista no lo aparta.</div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="info-bloque mb-5" id="terminos">
+            <h2 class="h4 fw-bold mb-3">Términos y condiciones</h2>
+            <ul class="text-secondary">
+                <li>MercOfertas es una vitrina: muestra productos y ofertas de puestos de los mercados de Arequipa. No vende ni entrega productos.</li>
+                <li>La compra, el pago y la boleta o factura se hacen directamente entre el comprador y el vendedor en el puesto. MercOfertas no cobra comisión por esas compras.</li>
+                <li>Cada vendedor es responsable de la información, la calidad, el precio y la disponibilidad de lo que publica. El stock y los precios pueden cambiar mientras vas al puesto.</li>
+                <li>Los precios de oferta deben ser reales y menores al precio normal del producto.</li>
+                <li>Los vendedores pueden pagar para destacar una oferta (S/ {{ tarifa_normal|default:"0.50" }} normal o S/ {{ tarifa_premium|default:"1.00" }} premium). Ese pago es por la publicidad, no por las ventas.</li>
+                <li>Los productos de un vendedor se muestran cuando revisamos y aprobamos su puesto.</li>
+                <li>Podemos retirar publicaciones o cuentas con contenido falso, engañoso, ofensivo o que incumpla la ley.</li>
+                <li>Si tienes un reclamo o queja, escríbenos al correo de contacto y te respondemos en un plazo máximo de 15 días hábiles.</li>
+            </ul>
+        </section>
+
+        <section class="info-bloque mb-5" id="privacidad">
+            <h2 class="h4 fw-bold mb-3">Política de privacidad</h2>
+            <p class="text-secondary small">Cumplimos la Ley N.° 29733, Ley de Protección de Datos Personales, y su reglamento.</p>
+            <ul class="text-secondary">
+                <li><strong>Quién trata tus datos:</strong> el equipo de MercOfertas (Arequipa, Perú). Contacto: {{ correo_contacto|default:"el correo de la sección Contacto" }}.</li>
+                <li><strong>Qué datos guardamos:</strong> nombre, correo y contraseña (encriptada) de tu cuenta; celular si lo das. De los vendedores, además, los datos del puesto (nombre, número, ubicación, horario, foto y formas de pago) y, para verificarlo, el DNI y fotos que envíen.</li>
+                <li><strong>Para qué:</strong> crear y proteger tu cuenta, mostrar los productos y puestos, permitir los mensajes entre comprador y vendedor, cobrar la publicidad de ofertas y verificar a los vendedores. No usamos tus datos para otros fines ni los vendemos.</li>
+                <li><strong>Qué es público:</strong> de los vendedores, solo el nombre, el puesto, su ubicación, horario, foto y formas de pago, y sus productos. De los compradores, solo el nombre en las opiniones que escriben. El correo, el celular y el DNI nunca se muestran.</li>
+                <li><strong>Con quién se comparten:</strong> solo con los servicios necesarios para que la web funcione: el servidor donde está alojada, Google (si entras con Google o para los mapas) y Mercado Pago (para pagar la publicidad; los datos de tu tarjeta los recibe Mercado Pago, nosotros no).</li>
+                <li><strong>Fotos de verificación y DNI:</strong> se guardan en una carpeta privada que solo puede abrir el equipo que revisa los puestos. Cuando el puesto queda verificado, borramos la foto del DNI y solo guardamos que fue comprobado.</li>
+                <li><strong>Cuánto tiempo:</strong> mientras tengas tu cuenta. Puedes borrarla tú mismo desde Mis datos &rarr; Eliminar mi cuenta; se eliminan tus datos, fotos y documentos, salvo lo que la ley nos obligue a guardar.</li>
+                <li><strong>Tus derechos (ARCO):</strong> puedes pedir ver, corregir, cancelar u oponerte al uso de tus datos escribiendo al correo de contacto. Respondemos en los plazos de la ley. Si no estás conforme, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.</li>
+                <li><strong>Cookies:</strong> solo usamos las necesarias para mantener tu sesión y proteger los formularios. No usamos cookies de publicidad.</li>
+            </ul>
+        </section>
+
+        <section class="info-bloque mb-5" id="creditos-fotos">
+            <h2 class="h4 fw-bold mb-3">Créditos de las fotos</h2>
+            <p class="text-secondary small">Algunas fotos de la web (por ejemplo, las de las categorías) son de Wikimedia Commons y tienen licencia libre. Gracias a sus autores:</p>
+            <ul class="small text-secondary creditos-fotos">
+                {% for c in creditos_fotos %}
+                <li><a href="{{ c.enlace }}" target="_blank" rel="noopener">{{ c.titulo }}</a>: {{ c.autor }} ({{ c.licencia }})</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="info-bloque" id="contacto">
+            <h2 class="h4 fw-bold mb-3">Contacto</h2>
+            {% if correo_contacto %}
+                <p class="text-secondary">Escríbenos a <a href="{{ enlace_correo }}">{{ correo_contacto }}</a>. Te respondemos lo antes posible.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-success boton-correo" href="{{ enlace_correo }}"><i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>Escribir un correo</a>
+                    <a class="btn btn-outline-success boton-correo" href="{{ enlace_gmail }}" target="_blank" rel="noopener"><i class="bi bi-google" aria-hidden="true"></i>Abrir en Gmail</a>
+                </div>
+            {% else %}
+                <p class="text-secondary">Pronto publicaremos un correo de contacto.</p>
+            {% endif %}
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <div class="bg-white border p-4 position-sticky" style="top: 140px;">
+            <h2 class="h6 fw-bold">En esta página</h2>
+            <nav class="d-grid gap-2 small">
+                <a href="#preguntas" class="enlace-ver-todo">Preguntas frecuentes</a>
+                <a href="#terminos" class="enlace-ver-todo">Términos y condiciones</a>
+                <a href="#creditos-fotos" class="enlace-ver-todo">Créditos de las fotos</a>
+                <a href="#privacidad" class="enlace-ver-todo">Privacidad</a>
+                <a href="#contacto" class="enlace-ver-todo">Contacto</a>
+            </nav>
+        </div>
+    </div>
+</div>
+{% endblock %}

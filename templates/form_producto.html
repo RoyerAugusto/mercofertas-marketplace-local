@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if producto.pk %}Editar producto{% else %}Publicar producto{% endif %} | MercOfertas{% endblock %}
+
+{% block extra_css %}
+{% if not maps_key %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="formulario-simple mx-auto">
+    <a href="{% url 'panel_productor' %}" class="small text-decoration-none"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a mi puesto</a>
+    <div class="mt-2 mb-4 entrar">
+        <span class="antetitulo"><i class="bi bi-basket-fill" aria-hidden="true"></i>{{ puesto.nombre }} · {{ puesto.titulo_puesto }}</span>
+        <h1 class="h3 fw-bold mb-1">{% if producto.pk %}Editar {{ producto.nombre }}{% else %}¿Qué vas a vender hoy?{% endif %}</h1>
+        <p class="text-muted mb-0">Foto, precio y cuánto tienes. Lo demás es opcional.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate class="entrar entrar-2">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors|striptags }}</div>{% endif %}
+
+        <section class="bloque-verificacion">
+            <h2><span class="numero">1</span>Foto</h2>
+            {% include 'includes/zona_foto.html' with campo=form.imagen actual=foto_actual texto='Toma una foto de tu producto' %}
+        </section>
+
+        <section class="bloque-verificacion">
+            <h2><span class="numero">2</span>Producto y precio</h2>
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label small fw-semibold" for="{{ form.nombre.id_for_label }}">{{ form.nombre.label }}</label>
+                    {{ form.nombre }}
+                    {% if form.nombre.errors %}<div class="text-danger small mt-1">{{ form.nombre.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold" for="{{ form.categoria.id_for_label }}">Categoría</label>
+                    {{ form.categoria }}
+                    {% if form.categoria.errors %}<div class="text-danger small mt-1">{{ form.categoria.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label small fw-semibold" for="{{ form.unidad.id_for_label }}">{{ form.unidad.label }}</label>
+                    {{ form.unidad }}
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label small fw-semibold" for="{{ form.precio.id_for_label }}">{{ form.precio.label }}</label>
+                    {{ form.precio }}
+                    {% if form.precio.errors %}<div class="text-danger small mt-1">{{ form.precio.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold" for="{{ form.stock.id_for_label }}">{{ form.stock.label }}</label>
+                    {{ form.stock }}
+                    {% if form.stock.errors %}<div class="text-danger small mt-1">{{ form.stock.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <span class="form-label small fw-semibold d-block" id="tituloFrescura">{{ form.frescura.label }}</span>
+                    <div class="opciones-frescura" role="radiogroup" aria-labelledby="tituloFrescura">
+                        {% for opcion in form.frescura %}
+                        {{ opcion.tag }}
+                        <label class="opcion-frescura {{ opcion.data.value|lower }}" for="{{ opcion.id_for_label }}">
+                            <i class="bi {% if opcion.data.value == 'FRESCO' %}bi-flower1{% elif opcion.data.value == 'NORMAL' %}bi-clock{% else %}bi-hourglass-split{% endif %}" aria-hidden="true"></i>
+                            <span><strong>{{ opcion.choice_label }}</strong><small>{% if opcion.data.value == 'FRESCO' %}Recién llegó o está en su mejor punto{% elif opcion.data.value == 'NORMAL' %}Bueno, pero ya no es de hoy{% else %}Ya tiene varios días{% endif %}</small></span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">Tú conoces tu producto: así lo verá el comprador. Cambia solo cuando pasan los días que pongas aquí, y puedes editarlo cuando quieras.</p>
+                </div>
+                <div class="col-6 col-md-5" data-frescura-campo="fresco">
+                    <label class="form-label small fw-semibold" for="{{ form.fresco_dias.id_for_label }}">{{ form.fresco_dias.label }}</label>
+                    {{ form.fresco_dias }}
+                    {% if form.fresco_dias.errors %}<div class="text-danger small mt-1">{{ form.fresco_dias.errors|striptags }}</div>{% endif %}
+                    <div class="form-text">Contando desde hoy.</div>
+                </div>
+                <div class="col-6 col-md-5" data-frescura-campo="normal">
+                    <label class="form-label small fw-semibold" for="{{ form.normal_dias.id_for_label }}">{{ form.normal_dias.label }}</label>
+                    {{ form.normal_dias }}
+                    {% if form.normal_dias.errors %}<div class="text-danger small mt-1">{{ form.normal_dias.errors|striptags }}</div>{% endif %}
+                    <div class="form-text">Luego pasa a "Con más días".</div>
+                </div>
+                <div class="col-12"><hr class="my-1"></div>
+                <div class="col-12 col-md-5">
+                    <label class="form-label small fw-semibold" for="{{ form.fecha_vence.id_for_label }}">{{ form.fecha_vence.label }}</label>
+                    {{ form.fecha_vence }}
+                    {% if form.fecha_vence.errors %}<div class="text-danger small mt-1">{{ form.fecha_vence.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-12 col-md-7"><p class="small text-muted mb-1">Ese día, al terminar, tu producto deja de mostrarse solo. Si todavía te queda, entras a editarlo y cambias la fecha.</p></div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold" for="{{ form.descripcion.id_for_label }}">{{ form.descripcion.label }} (opcional)</label>
+                    {{ form.descripcion }}
+                </div>
+            </div>
+        </section>
+
+        <section class="bloque-verificacion">
+            <h2><span class="numero">3</span>Oferta (opcional)</h2>
+            <input type="hidden" name="oferta_con_interruptor" value="1">
+            <div class="interruptor-oferta form-check form-switch mb-2">
+                {{ form.activar_oferta }}
+                <label class="form-check-label fw-semibold" for="{{ form.activar_oferta.id_for_label }}">{{ form.activar_oferta.label }}</label>
+                <span class="d-block small text-muted">Actívalo si quieres vender este producto con un precio rebajado.</span>
+            </div>
+            <div class="row g-3 align-items-start">
+                <div class="col-12 campos-oferta{% if form.activar_oferta.value or form.precio_oferta.errors %} abierto{% endif %}" data-campos-oferta>
+                <div class="campos-oferta-interior"><div class="row g-3 align-items-start pt-1">
+                <div class="col-sm-6">
+                    <label class="form-label small fw-semibold" for="{{ form.precio_oferta.id_for_label }}">{{ form.precio_oferta.label }}</label>
+                    {{ form.precio_oferta }}
+                    {% if form.precio_oferta.errors %}<div class="text-danger small mt-1">{{ form.precio_oferta.errors|striptags }}</div>{% endif %}
+                    <div class="form-text">Tiene que ser menor al precio normal.</div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label small fw-semibold" for="{{ form.fecha_oferta.id_for_label }}">{{ form.fecha_oferta.label }}</label>
+                    {{ form.fecha_oferta }}
+                    {% if form.fecha_oferta.errors %}<div class="text-danger small mt-1">{{ form.fecha_oferta.errors|striptags }}</div>{% endif %}
+                    <div class="form-text">Déjalo en hoy si empieza ya. Dura hasta que se vence el producto.</div>
+                </div>
+                {% if oferta_gratis %}
+                <div class="col-12">
+                    <span class="form-label small fw-semibold d-block">{{ form.tipo_oferta_gratis.label }} <span class="badge text-bg-success">Gratis para tu cuenta</span></span>
+                    <div class="d-flex flex-column gap-1">
+                        {% for opcion in form.tipo_oferta_gratis %}
+                        <div class="form-check">{{ opcion.tag }}<label class="form-check-label small" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label></div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                <div class="col-12"><p class="small text-muted mb-1">Pon un precio menor al normal y tu producto lleva la etiqueta <strong>Oferta</strong> mientras te quede stock. En el siguiente paso eliges si es normal o premium (premium sale también en el carrusel y en Ofertas).
+                    {% if oferta_gratis %}Tu cuenta publica ofertas sin pagar la publicidad.{% elif not producto.en_oferta and regalos and regalos.PREMIUM|add:regalos.NORMAL %}<span class="regalo-premium"><i class="bi bi-gift-fill" aria-hidden="true"></i>Regalo de bienvenida: esta oferta te sale <strong>gratis</strong>. Te quedan {% if regalos.PREMIUM %}{{ regalos.PREMIUM }} premium{% endif %}{% if regalos.PREMIUM and regalos.NORMAL %} y {% endif %}{% if regalos.NORMAL %}{{ regalos.NORMAL }} normal{{ regalos.NORMAL|pluralize:"es" }}{% endif %}.</span>{% elif producto.pk and producto.en_oferta and not producto.oferta_pendiente_pago %}Esta oferta ya está publicada.{% else %}La publicidad se paga por Yape o Plin y sale cuando confirmamos tu pago.{% endif %}</p></div>
+                </div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bloque-verificacion">
+            <h2><span class="numero">4</span>¿Dónde lo vendes?</h2>
+            <p class="small text-muted">Elige una ubicación que ya guardaste. Si hoy vendes en otro lugar, agrégalo aquí y queda guardado para la próxima.</p>
+            <div class="opciones-ubicacion">
+                {% for opcion in form.donde %}
+                <label class="opcion-ubicacion" for="{{ opcion.id_for_label }}">
+                    {{ opcion.tag }}
+                    <i class="bi {% if opcion.data.value == 'nueva' %}bi-plus-circle{% elif opcion.data.value == 'puesto' %}bi-shop{% else %}bi-geo-alt{% endif %}" aria-hidden="true"></i>
+                    <span class="min-w-0">
+                        <strong class="d-block text-truncate">{{ opcion.choice_label }}</strong>
+                        <small class="text-muted">{% if opcion.data.value == 'puesto' %}La que marcaste al inicio{% elif opcion.data.value == 'nueva' %}Márcala en el mapa y ponle nombre{% else %}Ubicación guardada{% endif %}</small>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+            {% if form.donde.errors %}<div class="text-danger small mt-2">{{ form.donde.errors|striptags }}</div>{% endif %}
+
+            <div id="bloqueNuevaUbicacion" class="nueva-ubicacion mt-3 {% if form.donde.value != 'nueva' %}d-none{% endif %}">
+                <label class="form-label small fw-semibold" for="{{ form.nueva_nombre.id_for_label }}">{{ form.nueva_nombre.label }}</label>
+                {{ form.nueva_nombre }}
+                {% if form.nueva_nombre.errors %}<div class="text-danger small mt-1">{{ form.nueva_nombre.errors|striptags }}</div>{% endif %}
+                <div id="zonaMapa">
+                <div class="buscador-mapa mt-3 mb-2">
+                    <div class="flex-grow-1">
+                        <label class="visually-hidden" for="textoLugar">Buscar mercado o dirección</label>
+                        <input type="search" id="textoLugar" class="form-control" placeholder="Busca el lugar, ej. Feria de Cayma" autocomplete="off">
+                    </div>
+                    <button type="button" class="btn btn-outline-success flex-shrink-0" id="btnMiUbicacion"><i class="bi bi-crosshair me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Usar mi ubicación actual</span><span class="d-sm-none">Mi ubicación</span></button>
+                </div>
+                <div id="mapaPuesto" class="mapa-puesto" data-proveedor="{% if maps_key %}google{% else %}osm{% endif %}"
+                     data-lat="id_nueva_latitud" data-lng="id_nueva_longitud" data-nombre="id_nueva_nombre" data-direccion="id_nueva_direccion"
+                     aria-label="Mapa: toca donde está la nueva ubicación"></div>
+                <p class="small text-muted mt-2 mb-0" id="estadoMapa"><i class="bi bi-hand-index me-1" aria-hidden="true"></i>Toca el mapa o arrastra el marcador hasta el lugar.</p>
+                <div class="alert alert-warning small mt-2 mb-0 d-none" id="avisoUbicacion" role="alert" tabindex="-1"></div>
+                </div>
+                <div class="resumen-ubicacion d-none mt-3" id="resumenUbicacion" aria-live="polite">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <div class="flex-grow-1 min-w-0">
+                    <strong class="d-block">Ubicación lista. Revisa el nombre de arriba.</strong>
+                    <span class="small text-muted d-block text-truncate" data-resumen-texto></span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" data-cambiar-ubicacion><i class="bi bi-pencil me-1" aria-hidden="true"></i>Cambiar</button>
+            </div>
+                {{ form.nueva_latitud }}{{ form.nueva_longitud }}
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.nueva_referencia.id_for_label }}">{{ form.nueva_referencia.label }}</label>
+                        {{ form.nueva_referencia }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.nueva_direccion.id_for_label }}">{{ form.nueva_direccion.label }}</label>
+                        {{ form.nueva_direccion }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="estado-verificacion estado-ok mb-3">
+            <i class="bi bi-cash-coin" aria-hidden="true"></i>
+            <div class="small">Los compradores verán que pagan en tu puesto con: <strong>{{ puesto.metodos_pago|join:", " }}</strong>. <a href="{% url 'configurar_puesto' %}">Cambiar</a></div>
+        </div>
+
+        <div class="d-grid d-sm-flex gap-2">
+            <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{% if producto.pk %}Guardar cambios{% else %}Publicar producto{% endif %}</button>
+            <a href="{% url 'panel_productor' %}" class="btn btn-link text-muted">Cancelar</a>
+            {% if producto.pk %}
+            <button type="submit" form="formEliminar" class="btn btn-link text-danger ms-sm-auto">Eliminar producto</button>
+            {% endif %}
+        </div>
+    </form>
+    {% if producto.pk %}<form method="post" action="{% url 'eliminar_producto' producto.id %}" id="formEliminar" onsubmit="return confirm('¿Eliminar {{ producto.nombre|escapejs }}?');">{% csrf_token %}</form>{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/subir_foto.js' %}?v={{ version_estaticos }}"></script>
+{% if not maps_key %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>{% endif %}
+<script src="{% static 'js/mapa-puesto.js' %}?v={{ version_estaticos }}"></script>
+{% if maps_key %}<script async src="https://maps.googleapis.com/maps/api/js?key={{ maps_key|urlencode }}&amp;libraries=places,marker&amp;callback=iniciarMapaPuesto&amp;loading=async&amp;language=es&amp;region=PE"></script>{% endif %}
+<script>
+    // Frescura: solo se piden los dias que tienen sentido segun el estado elegido
+    (function () {
+        var opciones = document.querySelectorAll('input[name="frescura"]');
+        if (!opciones.length) return;
+        var etiquetaNormal = document.querySelector('[data-frescura-campo="normal"] label');
+        function ajustar() {
+            var elegido = document.querySelector('input[name="frescura"]:checked');
+            var valor = elegido ? elegido.value : 'FRESCO';
+            document.querySelector('[data-frescura-campo="fresco"]').classList.toggle('d-none', valor !== 'FRESCO');
+            document.querySelector('[data-frescura-campo="normal"]').classList.toggle('d-none', valor === 'ANTIGUO');
+            if (etiquetaNormal) etiquetaNormal.textContent = valor === 'NORMAL' ? '¿Cuántos días seguirá normal?' : 'Después, ¿cuántos días estará normal?';
+        }
+        opciones.forEach(function (o) { o.addEventListener('change', ajustar); });
+        ajustar();
+    })();
+    // "Agregar otra ubicación" muestra el mapa; las demás opciones lo esconden
+    (function () {
+        var bloque = document.getElementById('bloqueNuevaUbicacion');
+        if (!bloque) return;
+        document.querySelectorAll('input[name="donde"]').forEach(function (opcion) {
+            opcion.addEventListener('change', function () {
+                var nueva = opcion.value === 'nueva' && opcion.checked;
+                bloque.classList.toggle('d-none', !nueva);
+                if (nueva) {
+                    document.dispatchEvent(new Event('mapa-puesto:mostrar'));
+                    document.getElementById('id_nueva_nombre').focus();
+                }
+            });
+        });
+    })();
+</script>
+<script>
+// Interruptor "Poner en oferta": abre y cierra los campos de la oferta con una transicion
+(function () {
+    var interruptor = document.querySelector('[data-interruptor-oferta]');
+    var campos = document.querySelector('[data-campos-oferta]');
+    if (!interruptor || !campos) return;
+    function actualizar(enfocar) {
+        campos.classList.toggle('abierto', interruptor.checked);
+        campos.querySelectorAll('input, select, textarea').forEach(function (campo) { campo.tabIndex = interruptor.checked ? 0 : -1; });
+        if (enfocar && interruptor.checked) {
+            var precio = campos.querySelector('input[name="precio_oferta"]');
+            if (precio) setTimeout(function () { precio.focus(); }, 300);
+        }
+    }
+    interruptor.addEventListener('change', function () { actualizar(true); });
+    actualizar(false);
+})();
+</script>
+{% endblock %}

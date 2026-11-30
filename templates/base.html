@@ -1,0 +1,318 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MercOfertas{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="{% static 'vendor/swiper-bundle.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/estilos.css' %}?v={{ version_estaticos }}" rel="stylesheet">
+    <link href="{% static 'css/tema.css' %}?v={{ version_estaticos }}" rel="stylesheet">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'imagenes/favicon-192.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'imagenes/apple-touch-icon.png' %}">
+    <meta name="theme-color" content="#167a3e">
+    <meta name="google-site-verification" content="u6rarqaWektqKMZ899VTy4Vq6DyPdZtSJoBajAE7Ua4" />
+    <meta name="description" content="MercOfertas: encuentra las mejores ofertas de los mercados de Arequipa, compara precios entre puestos y llega directo al puesto.">
+    <meta property="og:site_name" content="MercOfertas">
+    {% if request.path == '/' %}
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@graph": [
+      {"@type": "WebSite", "name": "MercOfertas", "alternateName": ["Merc Ofertas", "MercOfertas Arequipa"], "url": "{{ request.scheme }}://{{ request.get_host }}/"},
+      {"@type": "Organization", "name": "MercOfertas", "url": "{{ request.scheme }}://{{ request.get_host }}/", "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'imagenes/favicon-192.png' %}", "areaServed": "Arequipa, Perú"}
+    ]}
+    </script>
+    {% endif %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <a href="#contenido" class="saltar-contenido">Saltar al contenido</a>
+
+    <!-- Cabecera: barra superior, fila con logo/buscador/acciones y fila de navegacion -->
+    <header class="cabecera" id="cabecera">
+        <div class="barra-superior d-none d-sm-block">
+            <div class="container-xxl d-flex justify-content-between align-items-center gap-2">
+                <span class="d-none d-sm-inline text-truncate">Ofertas de los mercados de Arequipa<span class="d-none d-md-inline"> · Compras y pagas en el puesto</span></span>
+                <div class="d-flex align-items-center gap-3 flex-shrink-0">
+                    {% if user.is_authenticated %}
+                        {% if rol_actual == 'PRODUCTOR' %}
+                            <span><i class="bi bi-shop me-1" aria-hidden="true"></i>Compras y <strong>vendes</strong> con esta cuenta</span>
+                        {% else %}
+                            <span class="d-none d-sm-inline"><i class="bi bi-bag me-1" aria-hidden="true"></i>Cuenta de <strong>comprador</strong></span>
+                            <a href="{% url 'quiero_vender' %}"><i class="bi bi-shop-window me-1" aria-hidden="true"></i>Tengo un puesto</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?modo=vendedor" class="d-none d-sm-inline"><i class="bi bi-shop-window me-1" aria-hidden="true"></i>Tengo un puesto</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="cabecera-principal">
+            <div class="container-xxl d-flex align-items-center gap-2 gap-lg-4">
+                <a class="logo-marca d-inline-flex align-items-center gap-2 text-decoration-none" href="{% url 'inicio' %}">
+                    <span class="logo-icono logo-imagen"><img src="{% include 'includes/logo_url.html' %}" alt="" width="38" height="38"></span>
+                    <span class="logo-texto">Merc<span>Ofertas</span></span>
+                </a>
+
+                <form class="buscador d-none d-md-flex flex-grow-1" action="{% url 'catalogo' %}" method="get" role="search">
+                    <label for="buscadorGlobal" class="visually-hidden">Buscar productos</label>
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="buscadorGlobal" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Busca papa, palta, pollo, San Camilo..." autocomplete="off">
+                    <button type="submit" class="btn btn-success">Buscar</button>
+                </form>
+
+                <div class="acciones-cabecera d-flex align-items-center gap-1 gap-sm-2 ms-auto">
+                    <a href="{% url 'ventas_por_oferta' %}" class="enlace-ofertas d-none d-lg-inline-flex">
+                        <i class="bi bi-tag-fill" aria-hidden="true"></i>Ofertas
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'mensajes' %}" class="icono-cabecera d-none d-sm-inline-flex" aria-label="Mensajes{% if mensajes_sin_leer %}, {{ mensajes_sin_leer }} sin leer{% endif %}" title="Mensajes">
+                            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                            {% if mensajes_sin_leer %}<span class="contador-icono">{{ mensajes_sin_leer }}</span>{% endif %}
+                        </a>
+                        <a href="{% url 'notificaciones' %}" class="icono-cabecera" aria-label="Notificaciones{% if notificaciones_sin_leer %}, {{ notificaciones_sin_leer }} nuevas{% endif %}" title="Notificaciones">
+                            <i class="bi bi-bell" aria-hidden="true"></i>
+                            {% if notificaciones_sin_leer %}<span class="contador-icono">{{ notificaciones_sin_leer }}</span>{% endif %}
+                        </a>
+                        <a href="{% url 'carrito' %}" class="icono-cabecera" aria-label="Mi lista de compras, {{ total_items_carrito }} productos" title="Mi lista de compras">
+                            <i class="bi bi-list-check" aria-hidden="true"></i>
+                            <span class="contador-icono {% if not total_items_carrito %}d-none{% endif %}" id="contadorCarrito">{{ total_items_carrito }}</span>
+                        </a>
+                        {% if rol_actual == 'PRODUCTOR' %}
+                            <a href="{% url 'crear_producto' %}" class="btn btn-success btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>Publicar
+                            </a>
+                        {% endif %}
+                        <div class="dropdown">
+                            <button class="avatar-boton" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de mi cuenta">
+                                <span class="avatar-inicial">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                                <i class="bi bi-chevron-down d-none d-sm-inline" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end menu-cuenta">
+                                <li class="px-3 py-2 small">
+                                    <strong class="d-block text-truncate">{{ user.get_full_name|default:user.username }}</strong>
+                                    <span class="text-muted text-truncate d-block">{{ user.email }}</span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                {% if rol_actual == 'PRODUCTOR' %}
+                                    <li><h6 class="dropdown-header">Vender</h6></li>
+                                    <li><a class="dropdown-item" href="{% url 'panel_productor' %}"><i class="bi bi-shop" aria-hidden="true"></i>Mi puesto</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'crear_producto' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i>Publicar producto</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'configurar_puesto' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i>Ubicación y pagos</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'verificacion_vendedor' %}"><i class="bi bi-patch-check" aria-hidden="true"></i>Verificar mi puesto</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header">Comprar</h6></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{% url 'carrito' %}"><i class="bi bi-list-check" aria-hidden="true"></i>Mi lista de compras</a></li>
+                                <li><a class="dropdown-item" href="{% url 'mis_favoritos' %}"><i class="bi bi-heart" aria-hidden="true"></i>Favoritos</a></li>
+                                <li><a class="dropdown-item" href="{% url 'mensajes' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i>Mensajes{% if mensajes_sin_leer %} <span class="badge rounded-pill text-bg-danger ms-auto">{{ mensajes_sin_leer }}</span>{% endif %}</a></li>
+                                {% if rol_actual != 'PRODUCTOR' %}
+                                    <li><a class="dropdown-item" href="{% url 'quiero_vender' %}"><i class="bi bi-shop-window" aria-hidden="true"></i>Vender en mi puesto</a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{% url 'perfil' %}"><i class="bi bi-person-gear" aria-hidden="true"></i>Mi perfil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{% url 'logout' %}" method="post" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Cerrar sesión</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        {# Un solo boton: en la pantalla de ingreso tambien se crea la cuenta #}
+                        <a href="{% url 'login' %}?modo=comprador" class="btn btn-success btn-sm boton-cuenta"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Ingresar<span class="d-none d-md-inline"> o crear cuenta</span></span></a>
+                    {% endif %}
+                    <button class="icono-cabecera d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuNavegacion" aria-controls="menuNavegacion" aria-label="Abrir menú">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            {% block buscador_movil %}
+            <form class="buscador buscador-movil d-flex d-md-none" action="{% url 'catalogo' %}" method="get" role="search">
+                <label for="buscadorMovil" class="visually-hidden">Buscar productos</label>
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="buscadorMovil" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Busca un producto u oferta...">
+            </form>
+            {% endblock %}
+        </div>
+
+        <nav class="cabecera-nav d-none d-xl-block" aria-label="Navegación principal">
+            <div class="container-xxl d-flex align-items-center gap-1">
+                <a class="enlace-nav" href="{% url 'inicio' %}">Inicio</a>
+                <a class="enlace-nav" href="{% url 'catalogo' %}">Productos</a>
+                <a class="enlace-nav" href="{% url 'marketplace_react' %}">Marketplace React</a>
+                <a class="enlace-nav" href="{% url 'ventas_por_oferta' %}">
+                    Ofertas
+                    {% with total_ofertas=ofertas_pendientes_vendedor|add:ofertas_listas_comprador %}
+                        {% if total_ofertas > 0 %}<span class="contador-icono en-linea">{{ total_ofertas }}</span>{% endif %}
+                    {% endwith %}
+                </a>
+                <div class="dropdown">
+                    <button class="enlace-nav dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Categorías</button>
+                    <ul class="dropdown-menu menu-categorias">
+                        {% for cat in categorias_menu %}
+                            <li><a class="dropdown-item" href="{% url 'catalogo' %}?categoria={{ cat.id }}">{{ cat.nombre }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <a class="enlace-nav" href="{% url 'productores' %}">Puestos</a>
+                <a class="enlace-nav" href="{% url 'inicio' %}#como-funciona">Cómo funciona</a>
+                {% if rol_actual == 'PRODUCTOR' %}
+                    <a class="enlace-nav ms-auto" href="{% url 'panel_productor' %}">Mi puesto</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- Menu lateral para celular y tablet -->
+    <div class="offcanvas offcanvas-end menu-movil" tabindex="-1" id="menuNavegacion" aria-labelledby="tituloMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="tituloMenu">
+                <span class="logo-icono logo-imagen"><img src="{% include 'includes/logo_url.html' %}" alt="" width="38" height="38"></span>MercOfertas
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <nav class="d-grid gap-1 menu-movil-enlaces" aria-label="Menú">
+                <a href="{% url 'inicio' %}"><i class="bi bi-house-door" aria-hidden="true"></i>Inicio</a>
+                <a href="{% url 'catalogo' %}"><i class="bi bi-grid" aria-hidden="true"></i>Productos</a>
+                <a href="{% url 'marketplace_react' %}"><i class="bi bi-braces" aria-hidden="true"></i>Marketplace React</a>
+                <a href="{% url 'ventas_por_oferta' %}"><i class="bi bi-lightning-charge" aria-hidden="true"></i>Ofertas</a>
+                <a href="{% url 'productores' %}"><i class="bi bi-geo-alt" aria-hidden="true"></i>Puestos</a>
+                <a href="{% url 'inicio' %}#como-funciona"><i class="bi bi-signpost-split" aria-hidden="true"></i>Cómo funciona</a>
+                {% if rol_actual == 'PRODUCTOR' %}
+                    <a href="{% url 'panel_productor' %}"><i class="bi bi-shop" aria-hidden="true"></i>Mi puesto</a>
+                    <a href="{% url 'crear_producto' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i>Publicar producto</a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                    <a href="{% url 'carrito' %}"><i class="bi bi-list-check" aria-hidden="true"></i>Mi lista de compras ({{ total_items_carrito }})</a>
+                    <a href="{% url 'mensajes' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i>Mensajes{% if mensajes_sin_leer %} ({{ mensajes_sin_leer }}){% endif %}</a>
+                    <a href="{% url 'notificaciones' %}"><i class="bi bi-bell" aria-hidden="true"></i>Notificaciones{% if notificaciones_sin_leer %} ({{ notificaciones_sin_leer }}){% endif %}</a>
+                    <a href="{% url 'mis_favoritos' %}"><i class="bi bi-heart" aria-hidden="true"></i>Favoritos</a>
+                    {% if rol_actual != 'PRODUCTOR' %}<a href="{% url 'quiero_vender' %}"><i class="bi bi-shop-window" aria-hidden="true"></i>Vender en mi puesto</a>{% endif %}
+                    <a href="{% url 'perfil' %}"><i class="bi bi-person-gear" aria-hidden="true"></i>Mi perfil</a>
+                {% endif %}
+            </nav>
+            <div class="mt-auto pt-3 d-grid gap-2">
+                {% if user.is_authenticated %}
+                    <form action="{% url 'logout' %}" method="post" class="d-grid m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-light"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}?modo=comprador" class="btn btn-warning boton-cuenta"><i class="bi bi-person-circle" aria-hidden="true"></i>Ingresar o crear cuenta</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Avisos tipo toast (mensajes del servidor y del carrito) -->
+    <div class="zona-avisos" id="zonaAvisos" aria-live="polite" aria-atomic="false">
+        {% for message in messages %}
+            <div class="aviso aviso-{{ message.tags|default:'info' }}" role="status">
+                <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'error' %}bi-x-circle-fill{% elif message.tags == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}" aria-hidden="true"></i>
+                <span>{{ message }}</span>
+                <button type="button" class="aviso-cerrar" aria-label="Cerrar aviso"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Contenido principal: 'ancho' ocupa toda la pantalla (portada), 'content' va centrado -->
+    <main id="contenido">
+        {% block ancho %}{% endblock %}
+        <div class="container my-4">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Pie de pagina -->
+    <footer class="pie-pagina mt-auto">
+        <div class="container-xxl">
+            <div class="row g-4 pie-columnas">
+                <div class="col-12 col-lg-4">
+                    <a class="logo-marca d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="{% url 'inicio' %}">
+                        <span class="logo-icono logo-imagen"><img src="{% include 'includes/logo_url.html' %}" alt="" width="38" height="38"></span>
+                        <span class="logo-texto text-white">Merc<span>Ofertas</span></span>
+                    </a>
+                    <p class="mb-3">Tus mercados favoritos, sus mejores ofertas, en un solo lugar. Compara precios, mira el stock en tiempo real y compra directo en el puesto.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Explorar</h6>
+                    <ul class="list-unstyled d-grid gap-2 mb-0">
+                        <li><a href="{% url 'catalogo' %}">Productos</a></li>
+                        <li><a href="{% url 'ventas_por_oferta' %}">Ofertas</a></li>
+                        <li><a href="{% url 'productores' %}">Puestos</a></li>
+                        <li><a href="{% url 'inicio' %}#como-funciona">Cómo funciona</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Ayuda</h6>
+                    <ul class="list-unstyled d-grid gap-2 mb-0">
+                        <li><a href="{% url 'informacion' %}#preguntas">Preguntas frecuentes</a></li>
+                        <li><a href="{% url 'informacion' %}#terminos">Términos y condiciones</a></li>
+                        <li><a href="{% url 'informacion' %}#privacidad">Privacidad</a></li>
+                        <li><a href="{% url 'informacion' %}#contacto">Contacto</a></li>
+                        {% if correo_contacto %}<li><a href="{{ enlace_correo }}" class="correo-pie"><i class="bi bi-envelope" aria-hidden="true"></i> {{ correo_contacto }}</a></li>{% endif %}
+                    </ul>
+                </div>
+                <div class="col-12 col-lg-4">
+                    {% if rol_actual == 'PRODUCTOR' %}
+                    <h6>Tu puesto</h6>
+                    <p class="mb-3">Marca lo que vendiste y lo que llegó para que los compradores vean tu stock al día.</p>
+                    <a href="{% url 'panel_productor' %}" class="btn btn-warning btn-sm">Ir a mi puesto <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                    {% else %}
+                    <h6>¿Tienes un puesto?</h6>
+                    <p class="mb-3">Marca tu puesto en el mapa y publica tus ofertas gratis. No cobramos comisión por tus ventas.</p>
+                    <a href="{% if user.is_authenticated %}{% url 'quiero_vender' %}{% else %}{% url 'registro' %}?rol=PRODUCTOR{% endif %}" class="btn btn-warning btn-sm">Empezar a vender <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="pie-final">
+                <span>&copy; {% now "Y" %} MercOfertas</span>
+                <span>Hecho en Arequipa, Perú</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Barra inferior tipo app (solo celular) -->
+    <nav class="barra-inferior d-md-none" aria-label="Accesos rápidos">
+        <a href="{% url 'inicio' %}" data-ruta="/"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a>
+        <a href="{% url 'ventas_por_oferta' %}" data-ruta="/ofertas/"><i class="bi bi-lightning-charge" aria-hidden="true"></i><span>Ofertas</span></a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'mensajes' %}" data-ruta="/mensajes/"><i class="bi bi-chat-dots" aria-hidden="true"></i><span>Mensajes</span>{% if mensajes_sin_leer %}<b class="contador-icono">{{ mensajes_sin_leer }}</b>{% endif %}</a>
+            <a href="{% url 'carrito' %}" data-ruta="/carrito/"><i class="bi bi-list-check" aria-hidden="true"></i><span>Mi lista</span><b class="contador-icono {% if not total_items_carrito %}d-none{% endif %}">{{ total_items_carrito }}</b></a>
+            {% if rol_actual == 'PRODUCTOR' %}
+                <a href="{% url 'panel_productor' %}" data-ruta="/panel-productor/"><i class="bi bi-shop" aria-hidden="true"></i><span>Mi puesto</span></a>
+            {% else %}
+                <a href="{% url 'productores' %}" data-ruta="/puestos/"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Puestos</span></a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'catalogo' %}" data-ruta="/catalogo/"><i class="bi bi-grid" aria-hidden="true"></i><span>Productos</span></a>
+            <a href="{% url 'productores' %}" data-ruta="/puestos/"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Puestos</span></a>
+            <a href="{% url 'login' %}?modo=comprador" data-ruta="/login/"><i class="bi bi-person" aria-hidden="true"></i><span>Ingresar</span></a>
+        {% endif %}
+    </nav>
+
+    <!-- Boton flotante para volver arriba -->
+    <button type="button" id="btnSubir" class="btn-subir" aria-label="Volver arriba">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="{% static 'vendor/swiper-bundle.min.js' %}"></script>
+    <script src="{% static 'vendor/htmx.min.js' %}"></script>
+    <script src="{% static 'js/animaciones.js' %}?v={{ version_estaticos }}"></script>
+    <script src="{% static 'js/carrusel.js' %}?v={{ version_estaticos }}"></script>
+    <script src="{% static 'js/tienda.js' %}?v={{ version_estaticos }}"></script>
+    <script src="{% static 'js/stock-vivo.js' %}?v={{ version_estaticos }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

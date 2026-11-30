@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis datos | MercOfertas{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="bg-white border rounded-3 p-4 shadow-sm text-center">
+            <img src="{% if user.puesto %}{{ user.puesto.url_foto }}{% else %}/static/imagenes/banner_agro.jpg{% endif %}" alt="" class="img-referencia mx-auto mb-3 d-block" style="width: 120px; height: 120px; object-fit: cover;">
+            <h4 class="h5 fw-bold mb-1">{{ user.first_name|default:user.username }} {{ user.last_name }}</h4>
+            <p class="text-muted small mb-2">{{ user.email|default:user.username }}</p>
+            <span class="badge {% if perfil.rol == 'PRODUCTOR' %}bg-success{% else %}bg-secondary{% endif %} mb-3">
+                {% if perfil.rol == 'PRODUCTOR' %}Compra y vende{% else %}Comprador{% endif %}
+            </span>
+
+            <div class="border-top pt-3 text-start small text-secondary">
+                <div class="mb-1"><strong>Correo:</strong> {{ user.email|default:"No especificado" }}</div>
+                <div class="mb-1"><strong>Teléfono:</strong> {{ perfil.telefono|default:"No especificado" }}</div>
+                <div class="mb-1"><strong>Ubicación:</strong> {{ perfil.ubicacion|default:"No especificada" }}</div>
+                {% if perfil.rol == 'PRODUCTOR' %}
+                    <div class="mb-1"><strong>RUC / DNI:</strong> {{ perfil.ruc_dni|default:"Pendiente de configurar" }}</div>
+                    {% if perfil.nombre_finca %}
+                        <div class="mb-1"><strong>Nombre comercial:</strong> {{ perfil.nombre_finca }}</div>
+                    {% endif %}
+                    {% if user.puesto %}
+                        <div class="mb-1"><strong>Puesto:</strong> {{ user.puesto.nombre }}{% if user.puesto.numero %} · Puesto {{ user.puesto.numero }}{% endif %}</div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        {% if google_configurado or perfil.google_sub %}
+        <div class="bg-white border rounded-3 p-4 shadow-sm mt-3">
+            <h3 class="h6 fw-bold mb-1"><i class="bi bi-google me-1"></i>Entrar con Google</h3>
+            {% if perfil.google_sub %}
+                <p class="text-success small mb-0"><i class="bi bi-check-circle-fill me-1"></i>Tu cuenta ya está vinculada con Google.</p>
+            {% else %}
+                <p class="text-muted small mb-2">Vincula tu cuenta para entrar con un clic usando tu Gmail.</p>
+                <form method="post" action="{% url 'vincular_google' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success btn-sm w-100">Vincular con Google</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-8">
+        <div class="bg-white border rounded-3 p-4 shadow-sm">
+            <h3 class="h5 fw-bold mb-1">Mis datos</h3>
+            <p class="text-muted small mb-3">
+                {% if perfil.rol == 'PRODUCTOR' %}
+                    Actualiza tus datos de contacto. La ubicación, la foto y las formas de pago de tu puesto se cambian en <a href="{% url 'configurar_puesto' %}">Mi puesto</a>.
+                {% else %}
+                    Actualiza tus datos de contacto. ¿Tienes un puesto? <a href="{% url 'quiero_vender' %}">Vende con esta misma cuenta</a> sin dejar de comprar.
+                {% endif %}
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Tipo de cuenta activa</label>
+                        <div class="form-control-plaintext">{{ perfil.get_rol_display }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Teléfono / Celular de contacto</label>
+                        {{ form.telefono }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Ciudad / Región</label>
+                        {{ form.ubicacion }}
+                    </div>
+
+                    {% if perfil.rol == 'PRODUCTOR' %}
+                    <div class="col-12 mt-3">
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="fw-bold small text-success mb-2">Datos de tu negocio</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">RUC o DNI del Vendedor</label>
+                                    {{ form.ruc_dni }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Nombre comercial de tu negocio (opcional)</label>
+                                    {{ form.nombre_finca }}
+                                </div>
+                                <div class="col-md-12">
+                                    <a href="{% url 'configurar_puesto' %}" class="btn btn-outline-success btn-sm"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Editar ubicación, foto y formas de pago del puesto</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="d-none">
+                        {{ form.ruc_dni }}
+                        {{ form.nombre_finca }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-success fw-semibold mt-4 px-4">
+                    Guardar mis datos
+                </button>
+            </form>
+            <p class="small text-muted mt-4 mb-0 border-top pt-3">¿Ya no quieres usar MercOfertas? <a href="{% url 'eliminar_cuenta' %}" class="link-danger">Eliminar mi cuenta y mis datos</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

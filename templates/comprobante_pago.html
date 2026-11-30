@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Constancia de pedido {{ serie_boleta }} | MercOfertas{% endblock %}
+
+{% block content %}
+<style>
+    .boleta-formal {
+        background-color: #ffffff;
+        border: 1px solid #cbd3cb;
+        color: #1f2421;
+    }
+    .recuadro-ruc {
+        border: 2px solid #264a32;
+        border-radius: 4px;
+        text-align: center;
+        overflow: hidden;
+        background-color: #fbfdfb;
+    }
+    .recuadro-ruc-franja {
+        background-color: #264a32;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.4px;
+        padding: 6px 10px;
+    }
+    .tabla-datos-cliente td {
+        padding: 6px 12px;
+        font-size: 0.84rem;
+        border-bottom: 1px solid #ecefec;
+    }
+    .tabla-items-boleta thead th {
+        background-color: #264a32;
+        color: #ffffff;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        padding: 9px 12px;
+        border: none;
+    }
+    .tabla-items-boleta tbody td {
+        font-size: 0.85rem;
+        padding: 9px 12px;
+        border-color: #e4e8e4;
+    }
+    @media print {
+        nav, footer, .acciones-no-imprimibles, .alert {
+            display: none !important;
+        }
+        body {
+            background-color: #ffffff !important;
+        }
+        .boleta-formal {
+            border: 1px solid #000000 !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <!-- Barra superior de confirmacion (No sale al imprimir) -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center p-3 rounded border mb-3 acciones-no-imprimibles" style="background-color: #f4f8f4; border-color: #cde0cd !important;">
+            <div class="small">
+                <i class="bi bi-check-circle-fill text-success me-1"></i>
+                <strong>Pedido registrado ({{ codigo }}).</strong> Consulta el estado de pago en el resumen.
+            </div>
+            <div class="mt-2 mt-md-0 d-flex gap-2">
+                <button type="button" onclick="window.print();" class="btn btn-dark btn-sm">
+                    <i class="bi bi-printer me-1"></i>Imprimir / Descargar PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Constancia del pedido (no es comprobante de pago) -->
+        <div class="boleta-formal rounded-2 p-4 p-md-5 shadow-sm">
+            <!-- 1. Encabezado -->
+            <div class="row align-items-center pb-4 mb-4" style="border-bottom: 2px solid #264a32;">
+                <div class="col-md-7 mb-3 mb-md-0">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="fs-4 fw-bold" style="color: #264a32; letter-spacing: 0.4px;">
+                            <i class="bi bi-flower1 me-1"></i>MercOfertas
+                        </span>
+                    </div>
+                    <div class="small fw-semibold text-secondary">
+                        Ofertas de los mercados de Arequipa
+                    </div>
+                    <div class="small text-muted mt-1">Correo: {{ correo_contacto }}</div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="recuadro-ruc">
+                        <div class="py-2 fw-bold text-dark" style="font-size: 0.92rem;">
+                            NO ES COMPROBANTE DE PAGO
+                        </div>
+                        <div class="recuadro-ruc-franja">
+                            CONSTANCIA DE PEDIDO
+                        </div>
+                        <div class="py-2 fw-bold fs-5" style="color: #264a32;">
+                            N° {{ serie_boleta }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Datos del Adquiriente y de la Operacion -->
+            <div class="border rounded-1 mb-4" style="background-color: #fafbfa;">
+                <table class="w-100 tabla-datos-cliente">
+                    <tbody>
+                        <tr>
+                            <td class="text-secondary fw-bold" style="width: 18%;">SEÑOR(ES):</td>
+                            <td class="fw-semibold" style="width: 36%;">
+                                {{ user.first_name|default:user.username }} {{ user.last_name }}
+                            </td>
+                            <td class="text-secondary fw-bold" style="width: 20%;">FECHA DE EMISIÓN:</td>
+                            <td style="width: 26%;">{{ primer_pedido.fecha_pedido|date:"d/m/Y H:i" }} hrs</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-bold">CORREO CLIENTE:</td>
+                            <td>{{ user.email }}</td>
+                            <td class="text-secondary fw-bold">CÓD. TRANSACCIÓN:</td>
+                            <td class="fw-bold text-dark">{{ codigo }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-bold">DIRECCIÓN DESTINO:</td>
+                            <td>{{ primer_pedido.direccion_entrega }} - {{ primer_pedido.ciudad_destino }}</td>
+                            <td class="text-secondary fw-bold">TIPO DE MONEDA:</td>
+                            <td>SOLES (PEN)</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-bold border-bottom-0">MEDIO DE PAGO:</td>
+                            <td class="border-bottom-0">{{ primer_pedido.get_metodo_pago_display }}</td>
+                            <td class="text-secondary fw-bold border-bottom-0">ESTADO DE PAGO:</td>
+                            <td class="border-bottom-0">
+                                <span class="badge bg-success">{{ primer_pedido.get_estado_pago_display }}</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 3. Tabla Formal de Items Facturados -->
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle mb-0 tabla-items-boleta">
+                    <thead>
+                        <tr>
+                            <th style="width: 11%;">Código</th>
+                            <th class="text-center" style="width: 9%;">Cant.</th>
+                            <th class="text-center" style="width: 12%;">Unidad</th>
+                            <th style="width: 40%;">Descripción del Producto / Proveedor Agrícola</th>
+                            <th class="text-end" style="width: 14%;">P. Unitario</th>
+                            <th class="text-end" style="width: 14%;">Importe Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pedidos_tx %}
+                        <tr>
+                            <td class="text-muted fw-semibold">AGR-{{ p.producto.id|stringformat:"03d" }}</td>
+                            <td class="text-center fw-bold">{{ p.cantidad }}</td>
+                            <td class="text-center text-uppercase small">{{ p.producto.nombre_unidad_stock }}</td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ p.producto.nombre }}</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">
+                                    Productor: {{ p.producto.productor.first_name|default:p.producto.productor.username }} {{ p.producto.productor.last_name }}
+                                    {% if p.producto.productor.perfil.nombre_finca %}
+                                        ({{ p.producto.productor.perfil.nombre_finca }})
+                                    {% endif %}
+                                    • Origen: {{ p.producto.origen }}
+                                </div>
+                            </td>
+                            <td class="text-end">S/ {{ p.precio_unitario }}</td>
+                            <td class="text-end fw-bold">S/ {{ p.total }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr>
+                            <td class="text-muted fw-semibold">SERV-LOG</td>
+                            <td class="text-center fw-bold">1</td>
+                            <td class="text-center small">SERVICIO</td>
+                            <td>
+                                <div class="fw-semibold text-dark">Servicio de Acopio, Guía de Remisión y Despacho Logístico</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">
+                                    Destino: {{ primer_pedido.direccion_entrega }} ({{ primer_pedido.ciudad_destino }})
+                                </div>
+                            </td>
+                            <td class="text-end">S/ {{ costo_logistica }}</td>
+                            <td class="text-end fw-bold">S/ {{ costo_logistica }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 4. Resumen Tributario y Legal -->
+            <div class="row g-4 align-items-stretch">
+                <div class="col-md-7">
+                    <div class="border rounded-1 p-3 h-100 d-flex flex-column justify-content-between" style="background-color: #fbfcfb; border-style: dashed !important;">
+                        <div class="small text-secondary">
+                            <strong class="text-dark d-block mb-1">OBSERVACIONES:</strong>
+                            <div>• Esta constancia no es boleta ni factura: el comprobante de pago lo entrega el vendedor.</div>
+                            <div>• Teléfono de contacto registrado para recepción: <strong>{{ primer_pedido.telefono_contacto }}</strong>.</div>
+                        </div>
+                        <div class="pt-2 mt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+                            <span>Constancia de pedido <strong>{{ serie_boleta }}</strong></span>
+                            <span class="fw-semibold text-dark">Ref: {{ codigo }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <table class="table table-bordered table-sm mb-0 small">
+                        <tbody>
+                            <tr>
+                                <td class="text-end text-secondary px-3 py-2">SUBTOTAL (S/):</td>
+                                <td class="text-end fw-semibold px-3 py-2" style="width: 42%;">S/ {{ subtotal_tx }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-end text-secondary px-3 py-2">SERVICIO DE DESPACHO (S/):</td>
+                                <td class="text-end fw-semibold px-3 py-2">S/ {{ costo_logistica }}</td>
+                            </tr>
+                            <tr style="background-color: #264a32; color: #ffffff;">
+                                <td class="text-end fw-bold px-3 py-2 fs-6">IMPORTE TOTAL:</td>
+                                <td class="text-end fw-bold px-3 py-2 fs-5">S/ {{ total_tx }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5. Botones inferiores de navegacion (No salen al imprimir) -->
+            <div class="d-flex flex-wrap justify-content-between gap-2 pt-4 mt-4 border-top acciones-no-imprimibles">
+                <button type="button" onclick="window.print();" class="btn btn-outline-dark btn-sm px-3">
+                    <i class="bi bi-printer me-1"></i>Imprimir / Guardar PDF
+                </button>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'mis_pedidos' %}" class="btn btn-outline-success btn-sm px-3">
+                        Ver Historial de Compras
+                    </a>
+                    <a href="{% url 'catalogo' %}" class="btn btn-success btn-sm px-3">
+                        Volver al Marketplace
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1072 @@
+/* ==========================================================
+   Estilos generales de AgroComercial
+   Paleta tierra, hoja y cosecha (sin tonos azules frios)
+   ========================================================== */
+
+:root {
+    /* Paleta "Cosecha vibrante": verde esmeralda, naranja mandarina y amarillo maiz */
+    --verde-bosque: #0d3b26;
+    --verde-campo: #167a3e;
+    --verde-oscuro: #11602f;
+    --verde-secundario: #2a9552;
+    --verde-vivo: #3aa863;
+    --verde-suave: #eaf5ed;
+    --ambar: #ef6c1a;
+    --ambar-claro: #fdf0e4;
+    --amarillo: #f4b938;
+    --rojo-descuento: #b8470d;
+    --arena: #faf8f4;
+    --borde: #e7e2d8;
+    --texto: #1c2a21;
+    --texto-secundario: #5f6b62;
+    --sombra-suave: 0 1px 2px rgba(28, 42, 33, 0.04), 0 2px 8px rgba(28, 42, 33, 0.04);
+    --sombra-hover: 0 4px 14px -6px rgba(28, 42, 33, 0.18);
+    --radio: 16px;
+    --transicion: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--arena);
+    color: var(--texto);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.95rem;
+    -webkit-font-smoothing: antialiased;
+}
+
+main {
+    flex: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.01em;
+}
+
+.text-muted, .text-secondary { color: var(--texto-secundario) !important; }
+.text-danger { color: var(--rojo-descuento) !important; }
+
+/* Tarjetas y contenedores con borde calido suave */
+.card, .caja-blanca, .bg-white.border {
+    background-color: #ffffff !important;
+    border: 1px solid var(--borde) !important;
+    border-radius: var(--radio) !important;
+    box-shadow: var(--sombra-suave);
+}
+
+/* Las tarjetas se elevan un poco al pasar el mouse */
+.card {
+    transition: transform var(--transicion), box-shadow var(--transicion);
+}
+.card:hover {
+    box-shadow: var(--sombra-hover);
+}
+
+/* Inputs y selects sin sobreponer la flecha */
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #d9d4c8;
+    padding: 0.5rem 0.75rem;
+    background-color: #ffffff;
+}
+
+.form-select {
+    border-radius: 8px;
+    border: 1px solid #d9d4c8;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    padding-left: 0.75rem;
+    padding-right: 2.25rem;
+    background-color: #ffffff;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--verde-campo);
+    box-shadow: 0 0 0 0.2rem rgba(40, 84, 54, 0.14);
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color var(--transicion), transform 0.15s ease, box-shadow var(--transicion);
+}
+.btn:active {
+    transform: scale(0.97);
+}
+
+/* Botones principales en verde campo y tonos tierra */
+.btn-success, .btn-primary {
+    background-color: var(--verde-campo) !important;
+    border-color: var(--verde-campo) !important;
+    color: #ffffff !important;
+}
+.btn-success:hover, .btn-primary:hover {
+    background-color: var(--verde-oscuro) !important;
+    border-color: var(--verde-oscuro) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(40, 84, 54, 0.25);
+}
+.btn-outline-success, .btn-outline-primary {
+    color: var(--verde-campo) !important;
+    border-color: var(--verde-campo) !important;
+}
+.btn-outline-success:hover, .btn-outline-primary:hover {
+    background-color: var(--verde-campo) !important;
+    color: #ffffff !important;
+}
+
+.btn-warning {
+    background-color: var(--ambar) !important;
+    border-color: var(--ambar) !important;
+    color: #ffffff !important;
+}
+.btn-warning:hover {
+    background-color: #a8681e !important;
+    border-color: #a8681e !important;
+    color: #ffffff !important;
+}
+
+.text-success, .text-primary { color: var(--verde-campo) !important; }
+.bg-success { background-color: var(--verde-campo) !important; color: #ffffff !important; }
+.bg-success-subtle {
+    background-color: var(--verde-suave) !important;
+    color: var(--verde-oscuro) !important;
+    border: 1px solid #c5dfce;
+}
+
+/* Etiqueta de descuento en rojo suave */
+.badge.bg-danger, .etiqueta-oferta {
+    background-color: #fbeceb !important;
+    color: var(--rojo-descuento) !important;
+    border: 1px solid #efc7c5 !important;
+    font-weight: 600 !important;
+    padding: 0.35em 0.65em !important;
+    border-radius: 6px !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Precio en oferta en rojo de descuento */
+.text-danger {
+    color: var(--rojo-descuento) !important;
+}
+
+.bg-warning {
+    background-color: #f6efe2 !important;
+    color: #6e4e1f !important;
+    border: 1px solid #dfd2be;
+    font-weight: 500;
+}
+
+/* Pestañas en tonos verdes y tierra */
+.nav-tabs {
+    border-bottom: 1px solid #ded8cc;
+}
+.nav-tabs .nav-link {
+    color: #5c5852 !important;
+    font-weight: 500;
+    border-radius: 8px 8px 0 0;
+}
+.nav-tabs .nav-link:hover {
+    color: var(--texto) !important;
+}
+.nav-tabs .nav-link.active {
+    color: var(--verde-campo) !important;
+    font-weight: 600;
+    background-color: #ffffff !important;
+    border-color: #ded8cc #ded8cc #ffffff !important;
+}
+
+.nav-pills .nav-link {
+    color: #4a4742 !important;
+    border-radius: 8px;
+    font-weight: 500;
+}
+.nav-pills .nav-link.active {
+    background-color: var(--verde-campo) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================
+   Header / barra de navegacion
+   ========================================================== */
+
+.navbar-principal {
+    background-color: var(--verde-bosque);
+    border-bottom: 2px solid #162e1e;
+}
+.navbar-comprador {
+    background-color: #264a32;
+    border-bottom: 2px solid #c68b38;
+}
+
+/* El header queda fijo arriba y gana sombra al bajar */
+.header-fijo {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    transition: box-shadow var(--transicion);
+}
+.header-fijo.con-sombra {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.logo-marca {
+    font-size: 1.2rem;
+    letter-spacing: 0.2px;
+}
+.logo-icono {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background-color: var(--ambar);
+    color: #ffffff;
+    font-size: 1.05rem;
+    transition: transform 0.4s ease;
+}
+
+.insignia-rol-comprador {
+    background-color: var(--ambar-claro);
+    color: #6b3a12;
+    border: 1px solid #e39a1e;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 5px;
+    font-weight: 600;
+}
+
+.insignia-rol-vendedor {
+    background-color: #dcefe1;
+    color: #0f4a26;
+    border: 1px solid #9fd1ae;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 5px;
+    font-weight: 600;
+}
+
+.navbar-nav .nav-link {
+    position: relative;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.9) !important;
+    border-radius: 8px;
+    transition: background-color var(--transicion), color var(--transicion);
+}
+.navbar-nav .nav-link i {
+    font-size: 1rem;
+    transition: transform var(--transicion);
+}
+.navbar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff !important;
+}
+.navbar-nav .nav-link.activo {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.contador-carrito {
+    font-size: 0.7rem;
+    background-color: var(--ambar) !important;
+    color: #ffffff !important;
+}
+
+.barra-cambio-rol {
+    background-color: #ece7dc;
+    border-bottom: 1px solid #dcd4c4;
+    font-size: 0.82rem;
+    color: #4a463f;
+}
+
+/* ==========================================================
+   Imagenes
+   ========================================================== */
+
+.img-referencia {
+    width: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+}
+
+/* Contenedor que hace zoom suave a la imagen al pasar el mouse */
+.img-zoom {
+    overflow: hidden;
+    border-radius: 10px;
+}
+.img-zoom img {
+    transition: transform 0.5s ease;
+}
+
+/* ==========================================================
+   Portada (inicio)
+   ========================================================== */
+
+
+.dato-portada {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+.dato-portada i {
+    color: #f7c873;
+    font-size: 1.1rem;
+}
+
+.titulo-seccion {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.titulo-seccion i {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background-color: var(--verde-suave);
+    color: var(--verde-campo);
+    font-size: 1rem;
+}
+
+/* Tarjeta de categoria con texto encima de la foto */
+.tarjeta-categoria {
+    position: relative;
+    display: block;
+    height: 140px;
+    border-radius: var(--radio);
+    overflow: hidden;
+    color: #ffffff;
+    box-shadow: var(--sombra-suave);
+}
+.tarjeta-categoria img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.tarjeta-categoria::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.05) 65%);
+}
+.tarjeta-categoria .texto-categoria {
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.7rem;
+    z-index: 1;
+}
+.tarjeta-categoria:hover .flecha-categoria {
+    transform: translateX(4px);
+}
+.flecha-categoria {
+    display: inline-block;
+    transition: transform var(--transicion);
+}
+
+/* ==========================================================
+   Animaciones
+   ========================================================== */
+
+/* Elementos que aparecen al hacer scroll (se activa con animaciones.js) */
+.aparecer {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.aparecer.visible {
+    opacity: 1;
+    transform: none;
+}
+
+@keyframes entrarArriba {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+.entrar {
+    animation: none;
+}
+.entrar-2 { animation-delay: 0.1s; }
+.entrar-3 { animation-delay: 0.2s; }
+.entrar-4 { animation-delay: 0.3s; }
+
+@keyframes latido {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.12); }
+}
+.latido {
+    animation: latido 1.8s ease-in-out infinite;
+}
+
+/* Si la persona prefiere menos movimiento, se quitan las animaciones */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .aparecer { opacity: 1; transform: none; }
+}
+
+/* ==========================================================
+   Pie de pagina
+   ========================================================== */
+
+.pie-pagina {
+    background-color: var(--verde-bosque);
+    color: rgba(255, 255, 255, 0.8);
+}
+.pie-pagina a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color var(--transicion);
+}
+.pie-pagina a:hover {
+    color: #ffffff;
+}
+
+/* Boton para volver arriba */
+.btn-subir {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--verde-campo);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity var(--transicion), transform var(--transicion);
+    z-index: 1020;
+}
+.btn-subir.mostrar {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
+
+/* ==========================================================
+   Version movil
+   ========================================================== */
+
+/* Menu lateral (offcanvas) para telefonos */
+.menu-movil {
+    background-color: var(--verde-bosque);
+    color: #ffffff;
+}
+@media (max-width: 1199.98px) {
+    .menu-movil {
+        max-width: 82vw;
+    }
+    .menu-movil .navbar-nav .nav-link {
+        display: flex;
+        padding: 0.8rem 0.9rem !important;
+        font-size: 1rem;
+    }
+    .menu-movil .navbar-nav .nav-link i {
+        font-size: 1.15rem;
+        width: 1.4rem;
+        text-align: center;
+    }
+}
+.menu-movil .offcanvas-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 991.98px) {
+    .barra-cambio-rol {
+        font-size: 0.75rem;
+    }
+    .barra-cambio-rol .container-fluid {
+        gap: 0.25rem;
+        justify-content: center !important;
+        text-align: center;
+    }
+}
+
+@media (max-width: 767.98px) {
+    /* Texto un poco mas grande y con mas interlineado para que se lea suelto */
+    body {
+        font-size: 0.97rem;
+        line-height: 1.6;
+    }
+    main.container {
+        margin-top: 1.25rem !important;
+        margin-bottom: 2rem !important;
+    }
+    .container, .container-fluid {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    h1, .h1, .h2, .h3 {
+        font-size: 1.45rem;
+        line-height: 1.3;
+    }
+    .h4 {
+        font-size: 1.3rem;
+        line-height: 1.3;
+    }
+    .h5, h5 {
+        font-size: 1.1rem;
+    }
+    p {
+        line-height: 1.65;
+    }
+    .small, small {
+        font-size: 0.86rem;
+    }
+
+    .tarjeta-categoria {
+        height: 120px;
+    }
+    /* Botones de la portada a todo lo ancho en telefono */
+    .acciones-portada .btn {
+        flex: 1 1 100%;
+    }
+    /* Evitar que la tarjeta se mueva al tocar en el celular */
+    .card:hover {
+        transform: none;
+    }
+    .alert {
+        font-size: 0.88rem;
+    }
+}
+
+/* ==========================================================
+   Telefonos (hasta 576px): mas aire en todas las paginas
+   ========================================================== */
+@media (max-width: 575.98px) {
+    /* Barra de cuenta en una sola linea */
+    .barra-cambio-rol {
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.4rem !important;
+    }
+
+    /* Separacion entre bloques de la pagina */
+    .row {
+        --bs-gutter-y: 1.25rem;
+    }
+    .mb-4 {
+        margin-bottom: 1.75rem !important;
+    }
+    .mb-5 {
+        margin-bottom: 2.5rem !important;
+    }
+
+    /* Cajas: menos relleno lateral, asi el contenido tiene mas ancho */
+    .p-4, .p-md-4, .p-md-5, .p-5 {
+        padding: 1.15rem !important;
+    }
+    .card-body {
+        padding: 1.1rem;
+    }
+    /* Cajas dentro de otras cajas: sin doble borde ni doble relleno */
+    .bg-white.border .border.rounded-3,
+    .bg-white.border .card,
+    .card .card {
+        padding: 0.9rem !important;
+        box-shadow: none;
+    }
+
+    /* Que ningun texto se salga de la pantalla */
+    .d-flex > div,
+    .d-flex > a {
+        min-width: 0;
+    }
+    .badge {
+        white-space: normal;
+        text-align: left;
+        line-height: 1.35;
+    }
+
+    /* Titulo de cada pagina arriba y sus botones debajo, a lo ancho */
+    main > .d-flex.justify-content-between:first-child {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.85rem;
+    }
+    main > .d-flex.justify-content-between:first-child > :not(:first-child) {
+        margin-top: 0 !important;
+    }
+    main > .d-flex.justify-content-between:first-child .btn {
+        width: 100%;
+    }
+
+    /* Encabezados de seccion con botones: botones abajo y a lo ancho */
+    .flex-column.flex-md-row > .d-flex,
+    .flex-column.flex-md-row > div:last-child:not(:first-child) {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .flex-column.flex-md-row > div:last-child:not(:first-child) > .btn,
+    .flex-column.flex-md-row > div:last-child:not(:first-child) > a.btn {
+        flex: 1 1 auto;
+    }
+
+    /* Filas de las tarjetas (precio + botones) pueden bajar de linea */
+    .card .d-flex.justify-content-between,
+    .bg-white.border .d-flex.justify-content-between {
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    /* Botones e inputs mas comodos para el dedo */
+    .btn {
+        padding: 0.6rem 1rem;
+    }
+    .btn-sm:not(.btn-link) {
+        padding: 0.45rem 0.8rem;
+        font-size: 0.88rem;
+    }
+    .form-control, .form-select {
+        font-size: 16px; /* evita que el iPhone haga zoom al escribir */
+        min-height: 46px;
+    }
+    .input-group-sm > .form-control,
+    .input-group-sm > .btn,
+    .input-group-sm > .input-group-text,
+    .form-control-sm, .form-select-sm {
+        min-height: 42px;
+        font-size: 15px;
+    }
+    .form-label {
+        margin-bottom: 0.4rem;
+    }
+
+    /* Tablas: se deslizan de lado en vez de aplastar las columnas */
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+    .table-responsive > .table {
+        min-width: 640px;
+        font-size: 0.88rem;
+    }
+    .table-responsive > .table th {
+        white-space: nowrap;
+    }
+    .table > :not(caption) > * > * {
+        padding: 0.75rem 0.6rem;
+    }
+
+    /* Pestañas deslizables en una sola fila */
+    .nav-tabs, .nav-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+    .nav-tabs .nav-link, .nav-pills .nav-link {
+        white-space: nowrap;
+    }
+
+    /* Pie de pagina con mas aire */
+    .pie-pagina {
+        padding-top: 2rem !important;
+    }
+    .pie-pagina li {
+        padding: 0.15rem 0;
+    }
+}
+
+/* En pantallas medianas el menu se compacta para que todo entre en una fila */
+@media (min-width: 1200px) {
+    .navbar-nav .nav-link {
+        font-size: 0.84rem;
+        padding: 0.45rem 0.5rem !important;
+        gap: 0.3rem;
+    }
+    .logo-marca {
+        font-size: 1.05rem;
+    }
+}
+
+/* Botones mas faciles de tocar en pantallas tactiles */
+@media (pointer: coarse) {
+    .btn-sm:not(.btn-link) {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* Al imprimir (ej. la boleta) no mostrar elementos flotantes */
+@media print {
+    .btn-subir, .barra-cambio-rol {
+        display: none !important;
+    }
+    .aparecer {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* ==========================================================
+   Subir foto del producto (arrastrar y soltar)
+   ========================================================== */
+
+.zona-foto {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    max-height: 340px;
+    width: 100%;
+    border: 2px dashed #b9c9bd;
+    border-radius: var(--radio);
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color var(--transicion), background-color var(--transicion);
+}
+.zona-foto:hover,
+.zona-foto:focus-visible,
+.zona-foto.arrastrando {
+    border-color: var(--verde-campo);
+    background-color: var(--verde-suave);
+    outline: none;
+}
+.zona-foto.arrastrando {
+    transform: scale(1.01);
+}
+.texto-zona-foto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    text-align: center;
+    padding: 1rem;
+    color: var(--texto);
+}
+.texto-zona-foto i {
+    font-size: 2.4rem;
+    color: var(--verde-campo);
+}
+.vista-foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+.zona-foto.con-foto .vista-foto {
+    display: block;
+}
+.zona-foto.con-foto .texto-zona-foto {
+    display: none;
+}
+.zona-foto.cargando::after {
+    content: "";
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--verde-suave);
+    border-top-color: var(--verde-campo);
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+}
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+
+/* ==========================================================
+   Barra de tiempo restante de cada publicacion u oferta
+   ========================================================== */
+
+.barra-tiempo {
+    font-size: 0.78rem;
+    margin-bottom: 0.5rem;
+}
+.barra-tiempo-texto {
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+    color: var(--verde-campo);
+}
+.barra-tiempo-texto time {
+    font-weight: 500;
+    white-space: nowrap;
+}
+.barra-tiempo-pista {
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--verde-suave);
+    overflow: hidden;
+}
+.barra-tiempo-relleno {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--verde-secundario);
+    transition: width 0.3s ease;
+}
+.barra-tiempo.nivel-medio .barra-tiempo-texto { color: #8a6a2f; }
+.barra-tiempo.nivel-medio .barra-tiempo-pista { background-color: var(--ambar-claro); }
+.barra-tiempo.nivel-medio .barra-tiempo-relleno { background-color: var(--ambar); }
+.barra-tiempo.nivel-poco .barra-tiempo-texto { color: var(--rojo-descuento); }
+.barra-tiempo.nivel-poco .barra-tiempo-pista { background-color: #fbeceb; }
+.barra-tiempo.nivel-poco .barra-tiempo-relleno { background-color: var(--rojo-descuento); }
+.barra-tiempo.compacta { font-size: 0.72rem; }
+.barra-tiempo.compacta .barra-tiempo-pista { height: 5px; }
+
+/* ==========================================================
+   Carrusel de ofertas destacadas: una oferta grande a la vez
+   ========================================================== */
+
+.carrusel-ofertas {
+    position: relative;
+    background-color: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(32, 44, 38, 0.08);
+    overflow: hidden;
+}
+.carrusel-ofertas-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.25rem;
+    background-color: var(--verde-campo);
+    color: #ffffff;
+}
+.carrusel-ofertas-cabecera h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+}
+.carrusel-ofertas-cabecera h2 .bi { color: var(--ambar); }
+.carrusel-contador {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    white-space: nowrap;
+}
+.carrusel-ventana {
+    position: relative;
+    display: grid;
+}
+.carrusel-slide {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    min-height: 340px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(24px);
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+}
+.carrusel-slide.activo {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s;
+}
+.carrusel-foto {
+    position: relative;
+    display: block;
+    background-color: var(--verde-suave);
+    overflow: hidden;
+    min-height: 260px;
+}
+.carrusel-foto img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+.carrusel-slide.activo:hover .carrusel-foto img { transform: scale(1.03); }
+.carrusel-descuento {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background-color: var(--rojo-descuento);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    padding: 0.3rem 0.7rem;
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+}
+.carrusel-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.75rem 4.5rem 1.75rem 1.75rem;
+}
+.carrusel-categoria {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--verde-secundario);
+    margin-bottom: 0.35rem;
+}
+.carrusel-info h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--texto);
+    margin-bottom: 0.5rem;
+}
+.carrusel-precios {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    margin-bottom: 0.25rem;
+}
+.precio-oferta {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--rojo-descuento);
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    line-height: 1.1;
+}
+.precio-anterior {
+    color: var(--texto-secundario);
+    text-decoration: line-through;
+    font-size: 1rem;
+}
+.carrusel-ahorro {
+    display: inline-block;
+    align-self: flex-start;
+    background-color: var(--verde-suave);
+    color: var(--verde-campo);
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    margin: 0.4rem 0 0.9rem;
+}
+.carrusel-datos {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    color: var(--texto-secundario);
+}
+.carrusel-datos .bi { color: var(--verde-secundario); margin-right: 0.35rem; }
+.carrusel-info .btn { align-self: flex-start; padding: 0.55rem 1.5rem; }
+
+/* Flechas sobre la imagen, a los costados */
+.btn-carrusel {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--verde-campo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+.btn-carrusel:hover {
+    background-color: var(--verde-campo);
+    color: #ffffff;
+}
+.btn-carrusel:focus-visible {
+    outline: 3px solid var(--ambar);
+    outline-offset: 2px;
+}
+.btn-carrusel.anterior { left: 14px; }
+.btn-carrusel.siguiente { right: 14px; }
+.carrusel-ofertas.una-sola .btn-carrusel { display: none; }
+
+@media (max-width: 767.98px) {
+    .carrusel-slide { grid-template-columns: 1fr; min-height: 0; }
+    .carrusel-foto { min-height: 0; aspect-ratio: 16 / 10; }
+    .carrusel-info { padding: 1.1rem 1.1rem 1.25rem; }
+    .carrusel-info h3 { font-size: 1.2rem; }
+    .precio-oferta { font-size: 1.6rem; }
+    .carrusel-info .btn { align-self: stretch; }
+    .btn-carrusel { top: calc(31.25vw - 30px); transform: none; width: 40px; height: 40px; }
+    .btn-carrusel.anterior { left: 10px; }
+    .btn-carrusel.siguiente { right: 10px; }
+    .carrusel-ofertas-cabecera { padding: 0.75rem 1rem; }
+}
+
+/* ==========================================================
+   Filtros, paginacion y estados de las publicaciones
+   ========================================================== */
+
+.filtros-avanzados summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--verde-campo);
+    list-style: none;
+}
+.filtros-avanzados summary::-webkit-details-marker { display: none; }
+.filtros-avanzados[open] summary .bi-chevron-down { transform: rotate(180deg); }
+.filtros-avanzados summary .bi-chevron-down { display: inline-block; transition: transform 0.2s ease; }
+
+.pagination .page-link {
+    color: var(--verde-campo);
+    border-color: var(--borde);
+}
+.pagination .page-item.active .page-link {
+    background-color: var(--verde-campo);
+    border-color: var(--verde-campo);
+    color: #ffffff;
+}
+
+.estado-publicacion {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid transparent;
+}
+.estado-publicacion.activa { background-color: var(--verde-suave); color: var(--verde-campo); border-color: #c9dfcf; }
+.estado-publicacion.pausada { background-color: #f4f1eb; color: var(--texto-secundario); border-color: var(--borde); }
+.estado-publicacion.vencida { background-color: #fbeceb; color: var(--rojo-descuento); border-color: #efc7c5; }
+.estado-publicacion.pendiente { background-color: var(--ambar-claro); color: #8a6a2f; border-color: #ead7b3; }
+.estado-publicacion.programada { background-color: #f3f0ea; color: #4b5a6b; border-color: #dde3ea; }
+
+.aviso-vencida {
+    background-color: #fbeceb;
+    border: 1px solid #efc7c5;
+    color: var(--rojo-descuento);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+}
+.etiqueta-oferta { white-space: nowrap; }
+.barra-tiempo.compacta .barra-tiempo-texto { flex-wrap: wrap; row-gap: 0; }
